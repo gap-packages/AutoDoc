@@ -214,7 +214,8 @@ file of your documentation, and insert the line
 <Listing><![CDATA[
 <]]><![CDATA[#Include SYSTEM "_AutoDocMainFile.xml">
 ]]></Listing>
-in a suitable place. This means that you can mix &AutoDoc; documentation
+in a suitable place; see <Ref Subsect="Subsection_GeneratedFiles"/> for the
+files it includes. This means that you can mix &AutoDoc; documentation
 comments and <F>.autodoc</F> files freely with your existing documentation; you can even still make
 use of any existing &GAPDoc; documentation comments in your code.
 <P/>
