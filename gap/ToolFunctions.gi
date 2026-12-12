@@ -462,6 +462,8 @@ function(arg...)
     # Run the worksheet
     filenames := DirectoryContents(sheetdir);
     filenames := Filtered(filenames, f -> f <> "." and f <> "..");
+    # DirectoryContents order is unspecified; regen_tests.g sorts too
+    Sort(filenames);
     filenames := List(filenames, f -> Filename(sheetdir, f));
 
     old := InfoLevel(InfoGAPDoc);
