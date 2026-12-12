@@ -27,6 +27,13 @@ gap> AUTODOC_TestWorkSheet("item-type-metadata");
 #I  no examples
 
 #
+gap> AUTODOC_TestWorkSheet("no-title-date");
+#I  Extracting manual examples for worksheet package ...
+#I  1 chapters detected
+#I  Chapter 1...
+#I  no examples
+
+#
 gap> AUTODOC_TestWorkSheet("autoplain");
 #I  Extracting manual examples for Plain file.autodoc Test package ...
 #I  1 chapters detected

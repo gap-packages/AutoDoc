@@ -497,9 +497,14 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
                 AUTODOC_MergeRecords( title_page, ExtractTitleInfoFromPackageInfo( pkginfo ) );
             fi;
 
-            # Worksheets get date as a list
             if is_worksheet then
-                title_page!.Date := Concatenation( title_page!.Date );
+                # GAPDoc requires a title
+                AUTODOC_SetIfMissing( title_page, "Title", pkgname );
+
+                # Worksheets get date as a list
+                if IsBound( title_page!.Date ) then
+                    title_page!.Date := Concatenation( title_page!.Date );
+                fi;
             fi;
 
             CreateTitlePage( doc_dir, title_page );

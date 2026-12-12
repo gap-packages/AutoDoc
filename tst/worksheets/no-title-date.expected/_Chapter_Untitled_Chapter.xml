@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_Untitled_Chapter">
+<Heading>Untitled Chapter</Heading>
+
+<Section Label="Chapter_Untitled_Chapter_Section_Untitled_Section">
+<Heading>Untitled Section</Heading>
+
+ Worksheet without <C>@Title</C> or <C>@Date</C>.
+<ManSection>
+  <Func Arg="arg" Name="UntitledWorksheetFunction" />
+ <Description>
+ A documented function.
+ </Description>
+</ManSection>
+
+</Section>
+
+</Chapter>
+
