@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<!DOCTYPE Book SYSTEM "gapdoc.dtd"
+[
+    <#Include SYSTEM "_entities.xml">
+]
+>
+<Book Name="AutoDocTest">
+<#Include SYSTEM "title.xml">
+<TableOfContents/>
+<Body>
+<#Include SYSTEM "_Chapter_SourceAPI.xml">
+<#Include SYSTEM "chapter1.xml">
+<#Include SYSTEM "_AutoDocMainFile.xml">
+</Body>
+<#Include SYSTEM "_Appendix_Plain-text_appendix.xml">
+<#Include SYSTEM "appendix1.xml">
+<Bibliography Databases="AutoDocTest.bib" Style="alphaurl"/>
+<TheIndex/>
+</Book>
