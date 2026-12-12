@@ -274,6 +274,51 @@ before its first section, or move it into a section of its own.
 <P/>
 </Subsection>
 
+<Subsection Label="Subsection_Ordering">
+<Heading>Controlling the order of chapters, sections and entries</Heading>
+
+<P/>
+<Index Key="order">order, of chapters and sections</Index>
+Chapters appear in the manual in the order in which they are first
+activated, and so do the sections of a chapter. Files are read in the order
+described for <C>autodoc.files</C> and <C>autodoc.scan_dirs</C> (see
+<Ref Subsect="Subsection_AutoDoc:autodoc"/>), so without further measures the
+order depends on file names.
+<P/>
+To fix the order, write a <E>skeleton</E> file that activates every chapter
+and section once, in the intended order, and have it read first by listing it
+in <C>autodoc.files</C>:
+<P/>
+<Listing><![CDATA[
+@Chapter Intro
+This package computes things.
+
+@Chapter Usage
+@Section Basics
+@Section Advanced
+]]></Listing>
+<P/>
+<Listing><![CDATA[
+AutoDoc( rec( autodoc := rec( files := [ "doc/Order.autodoc" ] ) ) );
+]]></Listing>
+<P/>
+The skeleton may also hold introductory text, which appears before anything
+added later. Chapters and sections that end up empty, for example because of a
+typo, are left out of the manual without a warning. So if the skeleton
+misspells a chapter name, the chapter appears where the code first uses it
+instead. Check the table of contents after changing the skeleton.
+<P/>
+Manual entries cannot be reordered this way: they appear within their section
+in the order in which their declarations are read, and a group appears where
+its first member is read. To change this order, reorder the declarations, or
+list the files containing them in <C>autodoc.files</C> in the intended order.
+<P/>
+To interleave &AutoDoc; chapters with hand-written ones, list the generated
+chapter files (see <Ref Subsect="Subsection_GeneratedFiles"/>) in
+<C>scaffold.includes</C>; see <Ref Subsect="Subsection_AutoDoc:scaffold"/>.
+<P/>
+</Subsection>
+
 </Section>
 
 <Section Label="Chapter_Comments_Section_Documenting_declarations">
@@ -1304,7 +1349,8 @@ overwritten on every run, so do not edit them.
 <List>
 <Mark><F>_AutoDocMainFile.xml</F></Mark>
 <Item>Includes one file per chapter, in the order the chapters were first
-mentioned. Include this file from a hand-written main XML file to add the
+mentioned (see <Ref Subsect="Subsection_Ordering"/>). Include this file from
+a hand-written main XML file to add the
 &AutoDoc; chapters to an existing manual; see
 <Ref Sect="Section_Tut:IntegrateExisting"/>.</Item>
 <Mark><F>_AutoDocAppendicesMainFile.xml</F></Mark>

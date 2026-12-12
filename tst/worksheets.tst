@@ -41,6 +41,15 @@ gap> AUTODOC_TestWorkSheet("autoplain");
 #I  extracted 3 examples
 
 #
+gap> AUTODOC_TestWorkSheet("ordering");
+#I  Extracting manual examples for Ordering Test package ...
+#I  2 chapters detected
+#I  Chapter 1...
+#I  no examples
+#I  Chapter 2...
+#I  no examples
+
+#
 gap> AUTODOC_TestWorkSheet("label-entities");
 #I  Extracting manual examples for Label Entities Test package ...
 #I  1 chapters detected
