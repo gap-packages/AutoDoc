@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- This is an automatically generated file. -->
+<Chapter Label="Chapter_Usage">
+<Heading>Usage</Heading>
+
+<Section Label="Chapter_Usage_Section_Basics">
+<Heading>Basics</Heading>
+
+ Text for the basics section.
+</Section>
+
+<Section Label="Chapter_Usage_Section_Advanced">
+<Heading>Advanced</Heading>
+
+ Text for the advanced section.
+<P/>
+<!--AutoDocSource 2-code.gd:6-->
+<ManSection>
+  <Func Arg="arg" Name="Zeta" />
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<!--AutoDocSource 2-code.gd:8-9-->
+<!--AutoDocSource 2-code.gd:14-15-->
+<ManSection Label="Pair">
+  <Func Arg="arg" Name="PairFirst" />
+  <Func Arg="arg" Name="PairSecond" />
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+<P/>
+<!--AutoDocSource 2-code.gd:12-->
+<ManSection>
+  <Func Arg="arg" Name="Alpha" />
+ <Description>
+<P/>
+ </Description>
+</ManSection>
+
+</Section>
+
+</Chapter>
+

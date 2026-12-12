@@ -336,8 +336,9 @@ SetInfoLevel(InfoAutoDoc, 1);
 #!     to be scanned for &AutoDoc; documentation comments.
 #!     They are scanned in the order in which they are given, and always
 #!     before the files scanned by <A>autodoc.scan_dirs</A>.
-#!     Unless the order of files is important,
-#!     it is usually more convenient to use <A>autodoc.scan_dirs</A>, see below.
+#!     Unless the order of files is important (see
+#!     <Ref Subsect="Subsection_Ordering"/>), it is usually more convenient
+#!     to use <A>autodoc.scan_dirs</A>, see below.
 #! </Item>
 #!
 #! <Mark><A>scan_dirs</A></Mark>

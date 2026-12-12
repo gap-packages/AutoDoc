@@ -16,6 +16,8 @@ This file describes changes in the AutoDoc package.
     GAP library to AutoDoc
   - Document how labels of chapters, sections and declarations are
     formed, how to reference them, and which files AutoDoc generates
+  - Document how to control the order of chapters, sections and manual
+    entries
 
 ## 2026.11.15 (2026-11-15)
 
