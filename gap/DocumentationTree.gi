@@ -469,6 +469,15 @@ BindGlobal( "AUTODOC_ChapterFilename",
     return Concatenation( "_", filename, ".xml" );
 end );
 
+# A chapter is placed by the package author if its generated file is named
+# in scaffold.includes or scaffold.appendix; the AutoDoc main files then
+# leave it out.
+BindGlobal( "AUTODOC_IsPlacedChapter",
+  function( tree, node )
+    return IsBound( tree!.placed_chapter_files ) and
+           AUTODOC_ChapterFilename( node ) in tree!.placed_chapter_files;
+end );
+
 BindGlobal( "WriteChunks",
   function( tree, path_to_xmlfiles )
     local chunks_stream, filename, chunk_names, current_chunk_name,
@@ -528,14 +537,17 @@ end );
 ##
 InstallMethod( WriteDocumentation, [ IsTreeForDocumentation, IsDirectory ],
   function( tree, path_to_xmlfiles )
-    local stream, appendix_stream, i;
+    local stream, appendix_stream, chapter_files, f, i;
 
     stream := AUTODOC_OutputTextFile( path_to_xmlfiles, _AUTODOC_GLOBAL_OPTION_RECORD.AutoDocMainFile );
     AppendTo( stream, AUTODOC_XML_HEADER );
     appendix_stream := fail;
     for i in tree!.content do
         if IsTreeForDocumentationNodeForChapterRep( i ) then
-            if IsBound( i!.is_appendix ) and i!.is_appendix = true then
+            if AUTODOC_IsPlacedChapter( tree, i ) then
+                # Write the chapter file, but discard its <#Include> line.
+                WriteDocumentation( i, OutputTextNone( ), path_to_xmlfiles );
+            elif IsBound( i!.is_appendix ) and i!.is_appendix = true then
                 if appendix_stream = fail then
                     appendix_stream := AUTODOC_OutputTextFile(
                         path_to_xmlfiles,
@@ -556,6 +568,19 @@ InstallMethod( WriteDocumentation, [ IsTreeForDocumentation, IsDirectory ],
     fi;
 
     WriteChunks( tree, path_to_xmlfiles );
+
+    # A stale file from an earlier run, e.g. of a renamed chapter, would
+    # otherwise be included silently.
+    if IsBound( tree!.placed_chapter_files ) then
+        chapter_files := List( tree!.content, AUTODOC_ChapterFilename );
+        for f in tree!.placed_chapter_files do
+            if ( StartsWith( f, "_Chapter_" ) or StartsWith( f, "_Appendix_" ) )
+               and not f in chapter_files then
+                Info( InfoAutoDoc, 1, "WARNING: ", f,
+                      " is included, but AutoDoc generated no such chapter" );
+            fi;
+        od;
+    fi;
 
     # Workaround for issue #65
     if IsEmpty( tree!.content ) then

@@ -1,5 +1,13 @@
 This file describes changes in the AutoDoc package.
 
+## unreleased
+
+  - Allow placing a single AutoDoc chapter or appendix among hand-written
+    ones: a generated file such as `_Chapter_Usage.xml` listed in
+    `scaffold.includes` or `scaffold.appendix` is no longer also included
+    by `_AutoDocMainFile.xml` or `_AutoDocAppendicesMainFile.xml`, and
+    AutoDoc warns if it generated no such chapter
+
 ## 2026.11.15 (2026-11-15)
 
   - Fix errors when calling `AutoDoc` with `gapdoc := false` and

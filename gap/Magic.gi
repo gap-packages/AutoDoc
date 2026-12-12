@@ -457,6 +457,11 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
 
         AUTODOC_SetIfMissing( scaffold, "includes", [ ] );
 
+        tree!.placed_chapter_files := ShallowCopy( scaffold.includes );
+        if IsBound( scaffold.appendix ) then
+            Append( tree!.placed_chapter_files, scaffold.appendix );
+        fi;
+
         if IsBound( autodoc ) then
             # If scaffold.includes is already set, then we add
             # AutoDocMainFile.xml to it, but *only* if it not already
@@ -531,7 +536,8 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
 
         if IsBound( scaffold.MainPage ) and scaffold.MainPage <> false then
             if ForAny( tree!.content,
-                       node -> IsBound( node!.is_appendix ) and node!.is_appendix = true ) then
+                       node -> IsBound( node!.is_appendix ) and node!.is_appendix = true
+                               and not AUTODOC_IsPlacedChapter( tree, node ) ) then
                 scaffold.autodoc_appendix_file := "_AutoDocAppendicesMainFile.xml";
             fi;
             CreateMainPage( bookname, main, doc_dir, scaffold );

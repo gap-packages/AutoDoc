@@ -50,6 +50,15 @@ gap> AUTODOC_RunPackageScenario( pkgdir, olddir, rec(
 >   doc_expected := "tst/manual-entities-list.expected",
 > ) );
 
+# chapters placed explicitly via scaffold.includes and scaffold.appendix
+gap> AUTODOC_RunPackageScenario( pkgdir, olddir, rec(
+>   name := "chapter-placement",
+>   makedoc := "makedoc-chapter-placement.g",
+>   doc_expected := "tst/manual-chapter-placement.expected",
+>   doc_present := [ "_Chapter_SourceAPI.xml", "_Appendix_Plain-text_appendix.xml" ],
+>   doc_absent := [ "_AutoDocAppendicesMainFile.xml" ],
+> ) );
+
 # title/main page combinations
 gap> AUTODOC_RunPackageScenario( pkgdir, olddir, rec(
 >   name := "title-main",

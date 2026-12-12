@@ -373,6 +373,25 @@ gap> RemoveDirectoryRecursively(tmpdir);
 true
 
 #
+# warn about an explicitly included chapter file that AutoDoc did not generate
+#
+gap> tmpdir := Filename(DirectoryTemporary(), "autodoc-placedchapter-test");;
+gap> if IsDirectoryPath(tmpdir) then RemoveDirectoryRecursively(tmpdir); fi;
+gap> AUTODOC_CreateDirIfMissing(tmpdir);
+true
+gap> tree5 := DocumentationTree();;
+gap> Add(ChapterInTree(tree5, "Placed")!.content, "Some text");;
+gap> tree5!.placed_chapter_files := [ "_Chapter_Placed.xml", "_Chapter_Renamed.xml", "intro.xml" ];;
+gap> WriteDocumentation(tree5, Directory(tmpdir));
+#I  WARNING: _Chapter_Renamed.xml is included, but AutoDoc generated no such chapter
+gap> PositionSublist(StringFile(Filename(Directory(tmpdir), "_AutoDocMainFile.xml")), "_Chapter_Placed.xml");
+fail
+gap> IsReadableFile(Filename(Directory(tmpdir), "_Chapter_Placed.xml"));
+true
+gap> RemoveDirectoryRecursively(tmpdir);
+true
+
+#
 # mixed explicit and implicit chapter info with grouped declarations
 # see <https://github.com/gap-packages/AutoDoc/issues/279>
 #
