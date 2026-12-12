@@ -5,23 +5,7 @@ fi;
 SetInfoLevel(InfoAutoDoc, 1);
 SetInfoLevel(InfoGAPDoc, 0);
 
-AUTODOC_IsGeneratedXMLFile := function(path)
-    local content, name;
-
-    if not IsReadableFile(path) or
-       PositionSublist(path, ".xml") <> Length(path) - 3 then
-        return false;
-    fi;
-
-    name := Last(SplitString(path, "/"));
-    if name in [ "_Chunks.xml", "_entities.xml" ] then
-        return true;
-    fi;
-
-    content := StringFile(path);
-    return PositionSublist(content,
-        "This is an automatically generated file") <> fail;
-end;
+ReadPackage("AutoDoc", "tst/utils.g");
 
 AUTODOC_RegenWorkSheetExpected := function(wsdir, ws)
     local sheetdir, expecteddir, tmpdir, actualdir, filenames, old, f,
@@ -189,9 +173,24 @@ AUTODOC_RegenManualExpected := function(pkgdir)
     RemoveDirectoryRecursively(tempdir);
 end;
 
+AUTODOC_RegenAllPackageScenarios := function()
+    local olddir, pkgdir, scenario;
+
+    olddir := AUTODOC_CurrentDirectory();
+    pkgdir := Filename(DirectoriesPackageLibrary("AutoDoc", "tst/AutoDocTest")[1], "");
+    if not AUTODOC_IsAbsolutePath(pkgdir) then
+        pkgdir := Concatenation(olddir, "/", pkgdir);
+    fi;
+
+    for scenario in AUTODOC_PackageScenarios do
+        Print("Now processing scenario ", scenario.name, "\n");
+        AUTODOC_RunPackageScenario(pkgdir, olddir, scenario, true);
+    od;
+end;
+
 AUTODOC_RegenAllWorkSheetExpected();
 AUTODOC_RegenManualExpected(DirectoriesPackageLibrary("AutoDoc", "")[1]);
-AUTODOC_RegenManualExpected(DirectoriesPackageLibrary("AutoDoc", "tst/AutoDocTest")[1]);
-TestDirectory( DirectoriesPackageLibrary("AutoDoc", "tst"), rec(rewriteToFile := true ) );
+AUTODOC_RegenAllPackageScenarios();
+AUTODOC_RegenTestDirectory(DirectoriesPackageLibrary("AutoDoc", "tst")[1]);
 
 QUIT_GAP(0);

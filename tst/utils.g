@@ -1,5 +1,42 @@
-# Helpers shared by the package-level AutoDoc regression tests.
-#
+# Helpers shared by the package-level AutoDoc regression tests and by
+# regen_tests.g.
+
+# Whether <path> is an XML file written by AutoDoc rather than by hand.
+AUTODOC_IsGeneratedXMLFile := function( path )
+    local content, name;
+
+    if not IsReadableFile( path ) or not EndsWith( path, ".xml" ) then
+        return false;
+    fi;
+
+    name := Last( SplitString( path, "/" ) );
+    if name in [ "_Chunks.xml", "_entities.xml" ] then
+        return true;
+    fi;
+
+    content := StringFile( path );
+    return PositionSublist( content,
+        "This is an automatically generated file" ) <> fail;
+end;
+
+# Replace the fixture directory <expected> by copies of <files> in <dir>.
+AUTODOC_WriteFixture := function( expected, dir, files )
+    local f;
+
+    if IsDirectoryPath( expected ) then
+        RemoveDirectoryRecursively( expected );
+    fi;
+    AUTODOC_CreateDirIfMissing( expected );
+    for f in files do
+        if not IsReadableFile( Filename( dir, f ) ) then
+            Error( "cannot regenerate fixture ", expected,
+                   ": missing generated file ", f );
+        fi;
+        FileString( Concatenation( expected, "/", f ),
+                    StringFile( Filename( dir, f ) ) );
+    od;
+end;
+
 # AUTODOC_RunPackageScenario runs one makedoc-based scenario for the
 # tst/AutoDocTest fixture package in an isolated temporary copy.
 # Arguments:
@@ -10,14 +47,19 @@
 #            - `workdir := "subdir"` to run Read(makedoc) from a nested cwd
 #            - `stub_gapdoc := true` to skip the expensive GAPDoc post-pass
 #            - `doc_expected := "tst/...expected"` for full doc-file diffs
+#            - `doc_files := [ ... ]` to restrict doc_expected to these files
 #            - `tst_expected := "tst/...expected"` for extracted-test diffs
 #            - `doc_present := [ ... ]` / `doc_absent := [ ... ]` for
 #              presence/absence checks
-AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario )
+#   regen    optional; if true, rewrite the doc_expected and tst_expected
+#            fixtures from this run instead of comparing against them
+AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario, regen... )
     local tempdir, docdir, tstdir, ex_dir, files, expected, actual,
           old_makegapdocdoc, old_copyhtmlstylefiles, old_manuallab,
           old_autodoc_level, old_gapdoc_level, old_warning_level, f,
           source_doc_files, source_tst_files, workdir;
+
+    regen := Length( regen ) > 0 and regen[1] = true;
 
     tempdir := Filename(
         DirectoryTemporary(),
@@ -106,11 +148,24 @@ AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario )
         GAPDocManualLabFromSixFile := old_manuallab;
     fi;
 
-    if IsBound( scenario.doc_expected ) then
+    if IsBound( scenario.doc_expected ) and regen then
+        if IsBound( scenario.doc_files ) then
+            files := scenario.doc_files;
+        else
+            files := Filtered( DirectoryContents( docdir ),
+                file -> AUTODOC_IsGeneratedXMLFile( Filename( docdir, file ) ) );
+        fi;
+        AUTODOC_WriteFixture( Concatenation( pkgdir, scenario.doc_expected ),
+                              docdir, files );
+    elif IsBound( scenario.doc_expected ) then
         # Compare the generated documentation tree against a stored fixture.
         ex_dir := Directory( Concatenation( pkgdir, scenario.doc_expected ) );
-        files := DirectoryContents( ex_dir );
-        files := Filtered( files, file -> file <> "." and file <> ".." );
+        if IsBound( scenario.doc_files ) then
+            files := ShallowCopy( scenario.doc_files );
+        else
+            files := DirectoryContents( ex_dir );
+            files := Filtered( files, file -> file <> "." and file <> ".." );
+        fi;
         Sort( files );
         for f in files do
             expected := Filename( ex_dir, f );
@@ -124,7 +179,12 @@ AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario )
         od;
     fi;
 
-    if IsBound( scenario.tst_expected ) then
+    if IsBound( scenario.tst_expected ) and regen then
+        files := Filtered( DirectoryContents( tstdir ),
+                           file -> EndsWith( file, ".tst" ) );
+        AUTODOC_WriteFixture( Concatenation( pkgdir, scenario.tst_expected ),
+                              tstdir, files );
+    elif IsBound( scenario.tst_expected ) then
         # Compare extracted example tests against stored expected .tst files.
         ex_dir := Directory( Concatenation( pkgdir, scenario.tst_expected ) );
         files := DirectoryContents( ex_dir );
@@ -164,4 +224,157 @@ AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario )
 
     ChangeDirectoryCurrent( olddir );
     RemoveDirectoryRecursively( tempdir );
+end;
+
+# The scenarios run by tst/autodoctest-manual.tst; regen_tests.g rewrites
+# their fixtures.
+AUTODOC_PackageScenarios := [
+    # baseline manual output
+    rec(
+        name := "manual",
+        makedoc := "makedoc.g",
+        doc_expected := "tst/manual.expected",
+    ),
+    rec(
+        name := "manual-parent-relative",
+        makedoc := "../../makedoc.g",
+        workdir := "doc/build",
+        doc_expected := "tst/manual.expected",
+    ),
+
+    # entities option variants
+    rec(
+        name := "entities-record",
+        makedoc := "makedoc-entities-record.g",
+        doc_expected := "tst/manual-entities-record.expected",
+    ),
+    rec(
+        name := "entities-list",
+        makedoc := "makedoc-entities-list.g",
+        doc_expected := "tst/manual-entities-list.expected",
+    ),
+
+    # chapters placed explicitly via scaffold.includes and scaffold.appendix
+    rec(
+        name := "chapter-placement",
+        makedoc := "makedoc-chapter-placement.g",
+        doc_expected := "tst/manual-chapter-placement.expected",
+        doc_files := [ "_AutoDocMainFile.xml", "_main.xml" ],
+        doc_present := [ "_Chapter_SourceAPI.xml",
+                         "_Appendix_Plain-text_appendix.xml" ],
+        doc_absent := [ "_AutoDocAppendicesMainFile.xml" ],
+    ),
+
+    # title/main page combinations
+    rec(
+        name := "title-main",
+        makedoc := "makedoc-title-main.g",
+        stub_gapdoc := true,
+        doc_present := [ "_entities.xml", "_main.xml", "title.xml" ],
+    ),
+    rec(
+        name := "notitle-main",
+        makedoc := "makedoc-notitle-main.g",
+        stub_gapdoc := true,
+        doc_present := [ "_entities.xml", "_main.xml" ],
+        doc_absent := [ "title.xml" ],
+    ),
+    rec(
+        name := "title-nomain",
+        makedoc := "makedoc-title-nomain.g",
+        stub_gapdoc := true,
+        doc_present := [ "_entities.xml", "title.xml" ],
+        doc_absent := [ "_main.xml" ],
+    ),
+    rec(
+        name := "notitle-nomain",
+        makedoc := "makedoc-notitle-nomain.g",
+        stub_gapdoc := true,
+        doc_present := [ "_entities.xml" ],
+        doc_absent := [ "_main.xml", "title.xml" ],
+    ),
+
+    # extract_examples variants
+    rec(
+        name := "examples-chapter",
+        makedoc := "makedoc-examples-chapter.g",
+        tst_expected := "tst/examples-chapter.expected",
+    ),
+    rec(
+        name := "examples-section",
+        makedoc := "makedoc-examples-section.g",
+        tst_expected := "tst/examples-section.expected",
+    ),
+    rec(
+        name := "examples-section-keepempty",
+        makedoc := "makedoc-examples-section-keepempty.g",
+        tst_expected := "tst/examples-section-keepempty.expected",
+    ),
+    rec(
+        name := "examples-section-skipempty",
+        makedoc := "makedoc-examples-section-skipempty.g",
+        tst_expected := "tst/examples-section-skipempty.expected",
+    ),
+];
+
+# Number of lines of <text> that report a GAP error.
+AUTODOC_CountErrorLines := text ->
+    Number( SplitString( text, "\n" ), line -> StartsWith( line, "Error," ) );
+
+# Rewrite the expected output in the test file <file> from its actual
+# output, like Test( file, rec( rewriteToFile := true ) ). A failure that
+# shows more error lines than were expected means a broken test, not stale
+# output, so then <file> stays untouched. Returns the positions of such
+# failures as strings "file:line".
+AUTODOC_RegenTestFile := function( file )
+    local tmp, refused, report, passed, stop_test;
+
+    tmp := Filename( DirectoryTemporary(), "autodoc-regen.tst" );
+    refused := [];
+    report := function( inp, expout, found, fnam, line, time )
+        if AUTODOC_CountErrorLines( found ) >
+           AUTODOC_CountErrorLines( expout ) then
+            Add( refused, Concatenation( fnam, ":", String( line ) ) );
+            Print( "new error output at ", fnam, ":", line, "\n", found );
+        fi;
+    end;
+
+    # silence STOP_TEST like TestDirectory does
+    stop_test := STOP_TEST;
+    STOP_TEST := function( arg... ) CallFuncList( STOP_TEST_QUIET, arg ); end;
+    passed := Test( file, rec( rewriteToFile := tmp, reportDiff := report ) );
+    STOP_TEST := stop_test;
+    if not passed and IsEmpty( refused ) then
+        FileString( file, StringFile( tmp ) );
+    fi;
+    RemoveFile( tmp );
+    return refused;
+end;
+
+# Apply AUTODOC_RegenTestFile to every .tst file below the directory <dir>,
+# then fail if any of them showed new error output.
+AUTODOC_RegenTestDirectory := function( dir )
+    local files, collect, refused;
+
+    files := [];
+    collect := function( d )
+        local f, path;
+        for f in SortedList( DirectoryContents( d ) ) do
+            path := Filename( d, f );
+            if f in [ ".", ".." ] then
+                continue;
+            elif IsDirectoryPath( path ) then
+                collect( Directory( path ) );
+            elif EndsWith( f, ".tst" ) then
+                Add( files, path );
+            fi;
+        od;
+    end;
+    collect( dir );
+
+    refused := Concatenation( List( files, AUTODOC_RegenTestFile ) );
+    if not IsEmpty( refused ) then
+        Error( "refusing to record new error output as expected in:\n",
+               JoinStringsWithSeparator( refused, "\n" ) );
+    fi;
 end;
