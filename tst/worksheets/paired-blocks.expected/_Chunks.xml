@@ -1,9 +1,11 @@
 <#GAPDoc Label="StoredChunk">
+<!--AutoDocSource worksheet.g:41-44-->
  Chunk line one.
  Chunk line two with <Code>inline code</Code>.
 
 <#/GAPDoc>
 <#GAPDoc Label="StoredCode">
+<!--AutoDocSource worksheet.g:49-55-->
 <Listing Type="Code"><![CDATA[
 block_value := 11;
 

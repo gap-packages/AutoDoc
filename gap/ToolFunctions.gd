@@ -9,6 +9,7 @@ DeclareGlobalFunction( "AUTODOC_CreateDirIfMissing" );
 DeclareGlobalFunction( "AUTODOC_CommonParentDirectory" );
 DeclareGlobalFunction( "AUTODOC_RelativeSourcePath" );
 DeclareGlobalFunction( "AUTODOC_StageDirectory" );
+DeclareGlobalFunction( "AUTODOC_SourceRangeMarker" );
 DeclareGlobalFunction( "AUTODOC_SourceMarker" );
 DeclareGlobalFunction( "AUTODOC_RemapSourcePositions" );
 DeclareGlobalFunction( "AUTODOC_CurrentDirectory" );

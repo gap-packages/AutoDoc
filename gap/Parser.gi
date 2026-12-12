@@ -584,12 +584,14 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
         fi;
         man_item!.chapter_info := ShallowCopy( chapter_info );
         man_item!.tester_names := fail;
+        man_item!.source_position := CurrentSourcePosition();
         Add( context_stack, man_item );
         return man_item;
     end;
     FinishCurrentManItem := function( )
         local man_item;
         man_item := CurrentItem();
+        man_item!.source_end_position := CurrentSourcePosition();
         Remove( context_stack );
         if IsBound( man_item!.chapter_info ) then
             SetChapterInfo( man_item, man_item!.chapter_info );
@@ -1118,19 +1120,26 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
             label_name := ReplacedString( current_command[ 2 ], " ", "_" );
             Add( context_stack, DocumentationChunk( tree, label_name ) );
             CurrentItem()!.is_defined := true;
+            Add( CurrentItem()!.source_ranges, [ CurrentSourcePosition(), fail ] );
         end,
         @Chunk := ~.@BeginChunk,
         @EndChunk := function()
             autodoc_read_line := false;
+            if HasCurrentItem() and IsTreeForDocumentationChunkNodeRep( CurrentItem() ) then
+                Last( CurrentItem()!.source_ranges )[ 2 ] := CurrentSourcePosition();
+            fi;
             Remove( context_stack );
         end,
 
         @BeginCode := function()
-            local label_name, tmp_system;
+            local label_name, tmp_system, start_position;
             label_name := ReplacedString( current_command[ 2 ], " ", "_" );
             tmp_system := DocumentationChunk( tree, label_name );
             tmp_system!.is_defined := true;
+            start_position := CurrentSourcePosition();
             Add( tmp_system!.content, ReadCode() );
+            Add( tmp_system!.source_ranges,
+                 [ start_position, CurrentSourcePosition() ] );
         end,
         @Code := ~.@BeginCode,
         @InsertCode := ~.@InsertChunk,

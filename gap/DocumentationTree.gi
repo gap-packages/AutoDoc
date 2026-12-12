@@ -251,8 +251,11 @@ InstallMethod( DocumentationChunk, [ IsTreeForDocumentation, IsString ],
     if IsBound( tree!.chunks.( name ) ) then
         return tree!.chunks.( name );
     fi;
+    # One [ start, end ] pair per @BeginChunk or @BeginCode; end is fail
+    # while the chunk is open, and stays so without @EndChunk.
     node := rec( content := [ ],
-                 content_source_positions := [ ] );
+                 content_source_positions := [ ],
+                 source_ranges := [ ] );
     ObjectifyWithAttributes( node, TheTypeOfDocumentationTreeChunkNodes,
                               Label, name );
     node!.is_defined := false;
@@ -481,7 +484,7 @@ end );
 BindGlobal( "WriteChunks",
   function( tree, path_to_xmlfiles )
     local chunks_stream, filename, chunk_names, current_chunk_name,
-          current_chunk;
+          current_chunk, range, marker;
 
     filename := "_Chunks.xml";
 
@@ -496,6 +499,12 @@ BindGlobal( "WriteChunks",
     for current_chunk_name in chunk_names do
         current_chunk := tree!.chunks.( current_chunk_name );
         AppendTo( chunks_stream, "<#GAPDoc Label=\"", current_chunk_name, "\">\n" );
+        for range in current_chunk!.source_ranges do
+            marker := AUTODOC_SourceRangeMarker( range[ 1 ], range[ 2 ] );
+            if marker <> fail then
+                AppendTo( chunks_stream, marker, "\n" );
+            fi;
+        od;
         if IsBound( current_chunk!.content ) then
             AUTODOC_WriteDocumentationListWithSource(
                 current_chunk!.content,

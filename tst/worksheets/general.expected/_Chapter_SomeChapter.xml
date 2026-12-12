@@ -41,6 +41,7 @@ gap> comment_mode_value := 6 *
 <Heading>Some categories</Heading>
 
   Intro text
+<!--AutoDocSource worksheet.g:43-->
 <ManSection>
   <Filt Arg="arg" Type="Category" Name="MyThings" Label="for IsObject"/>
  <Returns><K>true</K> or <K>false</K>
@@ -50,6 +51,7 @@ gap> comment_mode_value := 6 *
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:44-45-->
 <ManSection>
   <Filt Arg="obj" Type="Collection" Name="MyThingsCollection" />
  <Returns><K>true</K> or <K>false</K>
@@ -59,6 +61,7 @@ gap> comment_mode_value := 6 *
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:46-47-->
 <ManSection>
   <Filt Arg="obj" Type="Collection" Name="MyThingsCollColl" />
  <Returns><K>true</K> or <K>false</K>
@@ -137,6 +140,7 @@ This text will only appear in the HTML version and the text version.
 <Section Label="Chapter_SomeChapter_Section_Testing_various_kinds_of_documentation">
 <Heading>Testing various kinds of documentation</Heading>
 
+<!--AutoDocSource worksheet.g:92-94-->
 <ManSection>
   <Filt Arg="arg" Type="Category" Name="SomeCategory" Label="for IsObject"/>
  <Returns><K>true</K> or <K>false</K>
@@ -146,6 +150,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:96-113-->
 <ManSection>
   <Filt Arg="arg" Type="Representation" Name="SomeRepresentation" Label="for IsAttributeStoringRep"/>
  <Returns><K>true</K> or <K>false</K>
@@ -158,6 +163,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:115-117-->
 <ManSection>
   <Attr Arg="arg" Name="SomeAttribute" Label="for IsGroup"/>
  <Description>
@@ -165,6 +171,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:119-121-->
 <ManSection>
   <Prop Arg="arg" Name="SomeProperty" Label="for IsGroup"/>
  <Returns><K>true</K> or <K>false</K>
@@ -174,6 +181,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:123-125-->
 <ManSection>
   <Oper Arg="arg1,arg2" Name="SomeOperation" Label="for IsInt, IsGroup"/>
  <Description>
@@ -181,6 +189,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:127-129-->
 <ManSection>
   <Constr Arg="arg1,arg2" Name="SomeConstructor" Label="for IsGroup, IsInt"/>
  <Description>
@@ -188,6 +197,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:131-133-->
 <ManSection>
   <Func Arg="arg" Name="SomeGlobalFunction" />
  <Description>
@@ -195,6 +205,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:135-137-->
 <ManSection>
   <Var Name="SomeGlobalVariable" />
  <Description>
@@ -202,6 +213,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:139-141-->
 <ManSection>
   <Var Name="SomeGlobalName" />
  <Description>
@@ -209,6 +221,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:143-146-->
 <ManSection>
   <Func Arg="x" Name="SomeGlobalNameFunction" />
  <Description>
@@ -216,6 +229,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:148-150-->
 <ManSection>
   <Filt Arg="arg" Name="SomeFilter" />
  <Returns><K>true</K> or <K>false</K>
@@ -225,6 +239,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:152-154-->
 <ManSection>
   <InfoClass Name="SomeInfoClass" />
  <Description>
@@ -232,6 +247,7 @@ This text will only appear in the HTML version and the text version.
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:156-158-->
 <ManSection>
   <Oper Arg="arg1,arg2" Name="SomeKeyDependentOperation" Label="for IsGroup, IsInt"/>
  <Description>
@@ -244,6 +260,9 @@ This text will only appear in the HTML version and the text version.
 <Section Label="Chapter_SomeChapter_Section_Testing_the_group_commands">
 <Heading>Testing the group commands</Heading>
 
+<!--AutoDocSource worksheet.g:165-169-->
+<!--AutoDocSource worksheet.g:171-173-->
+<!--AutoDocSource worksheet.g:179-182-->
 <ManSection Label="Group1">
 <Heading>A family of operations</Heading>
   <Oper Arg="arg" Name="FirstOperation" Label="for IsInt"/>

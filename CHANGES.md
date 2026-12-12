@@ -7,6 +7,9 @@ This file describes changes in the AutoDoc package.
     `scaffold.includes` or `scaffold.appendix` is no longer also included
     by `_AutoDocMainFile.xml` or `_AutoDocAppendicesMainFile.xml`, and
     AutoDoc warns if it generated no such chapter
+  - Mark each generated `ManSection` and chunk with an XML comment
+    such as `<!--AutoDocSource gap/Foo.gd:12-15-->` naming the lines
+    it was generated from, as was already done for examples
 
 ## 2026.11.15 (2026-11-15)
 

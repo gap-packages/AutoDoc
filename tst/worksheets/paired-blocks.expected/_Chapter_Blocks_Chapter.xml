@@ -8,6 +8,9 @@
 <Heading>Primary Blocks Section</Heading>
 
  Intro text for the block-oriented worksheet.
+<!--AutoDocSource worksheet.g:8-15-->
+<!--AutoDocSource worksheet.g:17-19-->
+<!--AutoDocSource worksheet.g:23-28-->
 <ManSection Label="block-group">
 <Heading>Block Group Title</Heading>
   <Oper Arg="obj[, flag]: eager := true" Name="GroupedBlockOperation" Label="grouped-operation-label"/>
@@ -28,6 +31,7 @@
 <Heading>Injected Section</Heading>
 
  This section exists so @ChapterInfo has a concrete destination.
+<!--AutoDocSource worksheet.g:34-39-->
 <ManSection>
   <Attr Arg="source" Name="RedirectedBlockAttribute" Label="for IsObject"/>
  <Returns>a record
