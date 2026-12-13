@@ -10,8 +10,12 @@ This file describes changes in the AutoDoc package.
   - Mark each generated `ManSection` and chunk with an XML comment
     such as `<!--AutoDocSource gap/Foo.gd:12-15-->` naming the lines
     it was generated from, as was already done for examples
+  - Fix `AutoDocWorksheet` errors for worksheets without `@Date` or
+    `@Title`; the title now defaults to the first file's base name
   - Add an example to the manual translating a GAPDoc entry from the
     GAP library to AutoDoc
+  - Document how labels of chapters, sections and declarations are
+    formed, how to reference them, and which files AutoDoc generates
 
 ## 2026.11.15 (2026-11-15)
 
