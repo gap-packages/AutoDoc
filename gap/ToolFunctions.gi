@@ -183,7 +183,7 @@ InstallGlobalFunction( AutoDoc_WriteDocEntry,
   function( filestream, list_of_records, heading )
     local return_value, return_value_sources, description,
           description_sources, current_description, labels, i,
-          item_type_info;
+          item_type_info, marker;
 
     # look for a good return value (it should be the same everywhere)
     for i in list_of_records do
@@ -232,6 +232,14 @@ InstallGlobalFunction( AutoDoc_WriteDocEntry,
     fi;
 
     # Write stuff out
+
+    # Where each entry of the ManSection is documented and declared.
+    for i in list_of_records do
+        marker := AUTODOC_SourceMarker( i );
+        if marker <> fail then
+            AppendTo( filestream, marker, "\n" );
+        fi;
+    od;
 
     # First labels, this has no effect in the current GAPDoc, btw.
     AppendTo( filestream, "<ManSection" );
@@ -633,35 +641,26 @@ BindGlobal( "AUTODOC_SOURCE_MARKER_PREFIX", "<!--AutoDocSource " );
 BindGlobal( "AUTODOC_SOURCE_MARKER_SUFFIX", "-->" );
 BindGlobal( "AUTODOC_CDATA_CLOSE", "]]></" );
 
-# Render the provenance of an example node as an XML comment, e.g.
+# Render a source range as an XML comment, e.g.
 #   <!--AutoDocSource gap/Foo.gd:137-141-->
+# or <!--AutoDocSource gap/Foo.gd:137--> if `end_position` is fail or on
+# the same line.
 # GAPDoc parses these into XMLCOMMENT nodes which every output backend
-# ignores, so they are invisible in the built manual; AutoDoc reads them back
-# in AUTODOC_RemapSourcePositions to report the true origin of an example.
+# ignores, so they are invisible in the built manual. Markers in front of an
+# example are also read back by AUTODOC_RemapSourcePositions.
 #
-# Returns fail if the node carries no position, is not an example, or if the
-# path cannot be represented in an XML comment.
-InstallGlobalFunction( "AUTODOC_SourceMarker",
-function( node )
-    local position, end_position, text;
+# Returns fail if there is no position, or if the path cannot be represented
+# in an XML comment.
+InstallGlobalFunction( "AUTODOC_SourceRangeMarker",
+function( position, end_position )
+    local lines;
 
-    if not IsBound( node!.element_name ) or
-       not node!.element_name in AUTODOC_EXAMPLE_ELEMENTS or
-       not IsBound( node!.source_position ) or
-       node!.source_position = fail then
+    if position = fail then
         return fail;
     fi;
 
-    position := node!.source_position;
-    if IsBound( node!.source_end_position ) and node!.source_end_position <> fail then
-        end_position := node!.source_end_position;
-    else
-        end_position := position;
-    fi;
-
     # XML forbids "--" inside comments, and ">" would end ours early. Rather
-    # than mangle the path, drop the marker and fall back to reporting the
-    # generated XML file, as AutoDoc did before markers existed.
+    # than mangle the path, drop the marker.
     if PositionSublist( position.filename, "--" ) <> fail or
        '>' in position.filename then
         Info( InfoAutoDoc, 1, "WARNING: cannot record source position for ",
@@ -669,13 +668,45 @@ function( node )
         return fail;
     fi;
 
-    text := Concatenation(
+    lines := String( position.line );
+    if end_position <> fail and end_position.line <> position.line then
+        lines := Concatenation( lines, "-", String( end_position.line ) );
+    fi;
+
+    return Concatenation(
         AUTODOC_SOURCE_MARKER_PREFIX,
-        position.filename, ":",
-        String( position.line ), "-", String( end_position.line ),
+        position.filename, ":", lines,
         AUTODOC_SOURCE_MARKER_SUFFIX
     );
-    return text;
+end );
+
+# Marker for an example or a ManSection item. Verbatim nodes other than
+# examples get none: a Listing is only ever part of something else.
+InstallGlobalFunction( "AUTODOC_SourceMarker",
+function( node )
+    local end_position;
+
+    if IsBound( node!.element_name ) and
+       not node!.element_name in AUTODOC_EXAMPLE_ELEMENTS then
+        return fail;
+    fi;
+    if not IsBound( node!.source_position ) then
+        return fail;
+    fi;
+
+    end_position := fail;
+    if IsBound( node!.source_end_position ) then
+        end_position := node!.source_end_position;
+    fi;
+    return AUTODOC_SourceRangeMarker( node!.source_position, end_position );
+end );
+
+# Whether `sub` occurs in `str` starting at position `pos`.
+BindGlobal( "AUTODOC_HasSublistAt",
+function( str, sub, pos )
+    local last;
+    last := pos + Length( sub ) - 1;
+    return last <= Length( str ) and str{ [ pos .. last ] } = sub;
 end );
 
 # Rewrite GAPDoc's origin list in place so that text AutoDoc generated is
@@ -683,11 +714,12 @@ end );
 #
 # `str` is a composed document as returned by ComposedDocument, and `src` the
 # accompanying list of [position, filename, line] triples which
-# OriginalPositionDocument searches. Each marker claims the element that
-# follows it, up to and including the line closing its CDATA block. Within
-# that region we report the recorded start line, except for the closing line,
-# which gets the recorded end line. ExtractExamplesXMLTree only ever looks up
-# the start and stop of an example, so both of its lookups land exactly.
+# OriginalPositionDocument searches. Each marker directly in front of an
+# example claims that example, up to and including the line closing its
+# CDATA block. Within that region we report the recorded start line, except
+# for the closing line, which gets the recorded end line.
+# ExtractExamplesXMLTree only ever looks up the start and stop of an example,
+# so both of its lookups land exactly.
 #
 #   <!--AutoDocSource gap/Foo.gd:137-141-->   <- marker at position p
 #   <Example><![CDATA[                        <- reported as gap/Foo.gd:137
@@ -721,13 +753,27 @@ function( str, src )
 
         marker_start := PositionSublist( str, AUTODOC_SOURCE_MARKER_PREFIX, marker_end );
 
-        if colon = 0 or dash <= colon then
+        # Only examples are extracted, so markers of ManSections and chunks
+        # claim nothing.
+        if not ForAny( AUTODOC_EXAMPLE_ELEMENTS,
+                       name -> AUTODOC_HasSublistAt( str,
+                           Concatenation( "\n<", name ), marker_end + 1 ) ) then
             continue;
         fi;
 
+        if colon = 0 then
+            continue;
+        fi;
+
+        # A single line, as in "file.gd:137", has no dash.
         filename := body{ [ 1 .. colon - 1 ] };
-        start_line := Int( body{ [ colon + 1 .. dash - 1 ] } );
-        end_line := Int( body{ [ dash + 1 .. Length( body ) ] } );
+        if dash = colon then
+            start_line := Int( body{ [ colon + 1 .. Length( body ) ] } );
+            end_line := start_line;
+        else
+            start_line := Int( body{ [ colon + 1 .. dash - 1 ] } );
+            end_line := Int( body{ [ dash + 1 .. Length( body ) ] } );
+        fi;
         if start_line = fail or end_line = fail then
             continue;
         fi;

@@ -7,6 +7,7 @@
 <Section Label="Section_AutoDocWorksheet">
 <Heading>AutoDoc worksheets</Heading>
 
+<!--AutoDocSource gap/AutoDocMainFunction.gd:50-77-->
 <ManSection>
   <Func Arg="[filenames,] [optrec]" Name="AutoDocWorksheet" />
  <Description>
@@ -45,6 +46,7 @@
 <Section Label="Chapter_Reference_Section_Extracting_manual_examples">
 <Heading>Extracting manual examples</Heading>
 
+<!--AutoDocSource gap/Examples.gd:11-39-->
 <ManSection>
   <Func Arg="pkg[, makedoc]" Name="AutoDocExtractExamples" />
  <Returns>a directory
@@ -83,6 +85,7 @@
 <Section Label="Chapter_Reference_Section_The_AutoDoc()_function">
 <Heading>The AutoDoc() function</Heading>
 
+<!--AutoDocSource gap/Magic.gd:12-132-->
 <ManSection>
   <Func Arg="[pkgdir], [optrec]" Name="AutoDoc" />
  <Returns>nothing
@@ -205,6 +208,7 @@
  </Description>
 </ManSection>
 
+<!--AutoDocSource gap/Magic.gd:139-146-->
 <ManSection>
   <InfoClass Name="InfoAutoDoc" />
  <Description>

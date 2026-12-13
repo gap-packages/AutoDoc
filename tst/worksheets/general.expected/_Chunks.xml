@@ -1,9 +1,11 @@
 <#GAPDoc Label="MyChunk">
+<!--AutoDocSource worksheet.g:187-190-->
  Hello, world.
    This line is indented!
 
 <#/GAPDoc>
 <#GAPDoc Label="MyCode">
+<!--AutoDocSource worksheet.g:201-210-->
 <Listing Type="Code"><![CDATA[
  Hello, world.
 x := 1 + 1;

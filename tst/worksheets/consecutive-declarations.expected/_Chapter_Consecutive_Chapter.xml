@@ -8,6 +8,7 @@
 <Heading>Consecutive Section</Heading>
 
  Worksheet regression for issue #169.
+<!--AutoDocSource worksheet.g:7-9-->
 <ManSection>
   <Func Arg="arg" Name="FirstConsecutiveFunction" />
  <Description>
@@ -15,6 +16,7 @@
  </Description>
 </ManSection>
 
+<!--AutoDocSource worksheet.g:12-14-->
 <ManSection>
   <Func Arg="arg" Name="ThirdConsecutiveFunction" />
  <Description>

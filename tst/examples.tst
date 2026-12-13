@@ -162,6 +162,17 @@ gap> AUTODOC_SourceMarker( node );
 fail
 gap> SetInfoLevel( InfoAutoDoc, old );
 
+# ManSections and chunks get markers too; a missing end gives a single line.
+gap> item := DocumentationManItem( );;
+gap> item!.source_position := rec( filename := "gap/Foo.gd", line := 12 );;
+gap> item!.source_end_position := rec( filename := "gap/Foo.gd", line := 15 );;
+gap> AUTODOC_SourceMarker( item );
+"<!--AutoDocSource gap/Foo.gd:12-15-->"
+gap> AUTODOC_SourceRangeMarker( rec( filename := "doc/a.autodoc", line := 3 ), fail );
+"<!--AutoDocSource doc/a.autodoc:3-->"
+gap> AUTODOC_SourceRangeMarker( fail, fail );
+fail
+
 #
 # AUTODOC_RemapSourcePositions rewrites GAPDoc's origin list, so that the
 # start and end of the example both resolve into the original source.
@@ -184,6 +195,33 @@ gap> OriginalPositionDocument( src, PositionSublist( str, "]]></Example>" ) );
 # Text past the example keeps its own origin.
 gap> Last( src );
 [ 82, "_Chapter_Generated.xml", 6 ]
+
+# A marker naming a single line covers both ends of the example.
+gap> str := Concatenation(
+>   "<!--AutoDocSource gap/Foo-Bar.gd:5-->\n",
+>   "<Log><![CDATA[\n",
+>   "]]></Log>\n" );;
+gap> src := [ [ 1, "_G.xml", 1 ], [ 39, "_G.xml", 2 ], [ 54, "_G.xml", 3 ] ];;
+gap> AUTODOC_RemapSourcePositions( str, src );
+gap> Set( src, x -> x{ [ 2, 3 ] } );
+[ [ "gap/Foo-Bar.gd", 5 ] ]
+
+# A marker of a ManSection or chunk claims no example, even one without a
+# marker of its own.
+gap> str := Concatenation(
+>   "<!--AutoDocSource gap/Foo.gd:2-20-->\n",
+>   "<ManSection>\n",
+>   "<Example><![CDATA[\n",
+>   "gap> 1+1;\n",
+>   "2\n",
+>   "]]></Example>\n",
+>   "</ManSection>\n" );;
+gap> starts := Concatenation( [ 1 ], List( Positions( str, '\n' ), p -> p + 1 ) );;
+gap> src := List( [ 1 .. Length( starts ) ],
+>                 i -> [ starts[i], "_Chapter_Generated.xml", i ] );;
+gap> AUTODOC_RemapSourcePositions( str, src );
+gap> OriginalPositionDocument( src, PositionSublist( str, "<Example" ) );
+[ "_Chapter_Generated.xml", 3 ]
 
 #
 # AUTODOC_CommonParentDirectory anchors recorded paths on the inputs alone.

@@ -8,6 +8,7 @@
 <Heading>Untitled Section</Heading>
 
  Worksheet without <C>@Title</C> or <C>@Date</C>.
+<!--AutoDocSource worksheet.g:5-7-->
 <ManSection>
   <Func Arg="arg" Name="UntitledWorksheetFunction" />
  <Description>
