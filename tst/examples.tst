@@ -170,6 +170,8 @@ gap> AUTODOC_SourceMarker( item );
 "<!--AutoDocSource gap/Foo.gd:12-15-->"
 gap> AUTODOC_SourceRangeMarker( rec( filename := "doc/a.autodoc", line := 3 ), fail );
 "<!--AutoDocSource doc/a.autodoc:3-->"
+gap> AUTODOC_SourceRangeMarker( fail, fail );
+fail
 
 #
 # AUTODOC_RemapSourcePositions rewrites GAPDoc's origin list, so that the
