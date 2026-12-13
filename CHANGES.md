@@ -10,6 +10,8 @@ This file describes changes in the AutoDoc package.
   - Mark each generated `ManSection` and chunk with an XML comment
     such as `<!--AutoDocSource gap/Foo.gd:12-15-->` naming the lines
     it was generated from, as was already done for examples
+  - Add an example to the manual translating a GAPDoc entry from the
+    GAP library to AutoDoc
 
 ## 2026.11.15 (2026-11-15)
 
