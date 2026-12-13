@@ -488,6 +488,19 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
 
         AUTODOC_SetIfMissing( scaffold, "index", true );
 
+        # A handwritten main XML file includes the title page by its
+        # historical name, so default to _title.xml only if we write both.
+        if IsBound( scaffold.title_file ) then
+            if not IsString( scaffold.title_file ) or IsEmpty( scaffold.title_file ) then
+                Error( "scaffold.title_file must be a non-empty string" );
+            fi;
+        elif IsBound( scaffold.TitlePage ) and scaffold.TitlePage <> false and
+           IsBound( scaffold.MainPage ) and scaffold.MainPage <> false then
+            scaffold.title_file := "_title.xml";
+        else
+            scaffold.title_file := "title.xml";
+        fi;
+
         if IsBound( scaffold.TitlePage ) and scaffold.TitlePage <> false then
             title_page := ShallowCopy( scaffold.TitlePage );
 
@@ -507,7 +520,7 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
                 fi;
             fi;
 
-            CreateTitlePage( doc_dir, title_page );
+            CreateTitlePage( doc_dir, title_page, scaffold.title_file );
         fi;
 
         # Normalize legacy list syntax before adding default entities.

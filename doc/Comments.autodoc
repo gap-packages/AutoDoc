@@ -1170,8 +1170,10 @@ label <C>Chapter_Tut:Intro</C> is written to <F>_Chapter_TutIntro.xml</F>.</Item
 <Item>Every chunk defined with <C>@BeginChunk</C> <A>name</A>, wrapped in
 <C>&lt;#GAPDoc Label="</C><A>name</A><C>"&gt;</C>, so that hand-written XML can
 insert it with <C>&lt;#Include Label="</C><A>name</A><C>"&gt;</C>.</Item>
-<Mark><F>_entities.xml</F>, <F>title.xml</F>, <F>_main.xml</F></Mark>
-<Item>Written by the scaffold: entity definitions, the title page, and the main
+<Mark><F>_entities.xml</F>, <F>_title.xml</F>, <F>_main.xml</F></Mark>
+<Item>Written by the scaffold: entity definitions, the title page (named
+<F>title.xml</F> if the main XML file is not scaffolded, or after
+<C>scaffold.title_file</C>, if given), and the main
 XML file (named after <C>gapdoc.main</C>, if given); see
 <Ref Sect="Section_Tut:Scaffolds"/>.</Item>
 </List>

@@ -27,5 +27,4 @@ chap*.txt
 /doc/AutoDoc.xml
 /doc/_*.xml
 /doc/QuickReference/*
-/doc/title.xml
 *.actual/

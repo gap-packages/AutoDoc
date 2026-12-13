@@ -51,6 +51,8 @@ end;
 #            - `tst_expected := "tst/...expected"` for extracted-test diffs
 #            - `doc_present := [ ... ]` / `doc_absent := [ ... ]` for
 #              presence/absence checks
+#            - `doc_contains := [ [ file, text ], ... ]` to require that a
+#              generated file contains the given text
 #   regen    optional; if true, rewrite the doc_expected and tst_expected
 #            fixtures from this run instead of comparing against them
 AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario, regen... )
@@ -222,6 +224,17 @@ AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario, regen... )
         od;
     fi;
 
+    if IsBound( scenario.doc_contains ) then
+        for f in scenario.doc_contains do
+            actual := Filename( docdir, f[1] );
+            if not IsReadableFile( actual ) or
+               PositionSublist( StringFile( actual ), f[2] ) = fail then
+                Error( "generated file ", f[1], " lacks \"", f[2],
+                       "\" in scenario ", scenario.name );
+            fi;
+        od;
+    fi;
+
     ChangeDirectoryCurrent( olddir );
     RemoveDirectoryRecursively( tempdir );
 end;
@@ -270,27 +283,44 @@ AUTODOC_PackageScenarios := [
         name := "title-main",
         makedoc := "makedoc-title-main.g",
         stub_gapdoc := true,
-        doc_present := [ "_entities.xml", "_main.xml", "title.xml" ],
+        doc_present := [ "_entities.xml", "_main.xml", "_title.xml" ],
+        doc_absent := [ "title.xml" ],
+        doc_contains := [ [ "_main.xml", "<#Include SYSTEM \"_title.xml\">" ] ],
     ),
     rec(
         name := "notitle-main",
         makedoc := "makedoc-notitle-main.g",
         stub_gapdoc := true,
         doc_present := [ "_entities.xml", "_main.xml" ],
-        doc_absent := [ "title.xml" ],
+        doc_absent := [ "_title.xml", "title.xml" ],
     ),
     rec(
         name := "title-nomain",
         makedoc := "makedoc-title-nomain.g",
         stub_gapdoc := true,
         doc_present := [ "_entities.xml", "title.xml" ],
-        doc_absent := [ "_main.xml" ],
+        doc_absent := [ "_main.xml", "_title.xml" ],
     ),
     rec(
         name := "notitle-nomain",
         makedoc := "makedoc-notitle-nomain.g",
         stub_gapdoc := true,
         doc_present := [ "_entities.xml" ],
+        doc_absent := [ "_main.xml", "_title.xml", "title.xml" ],
+    ),
+    rec(
+        name := "title-main-file",
+        makedoc := "makedoc-title-main-file.g",
+        stub_gapdoc := true,
+        doc_present := [ "_main.xml", "mytitle.xml" ],
+        doc_absent := [ "_title.xml", "title.xml" ],
+        doc_contains := [ [ "_main.xml", "<#Include SYSTEM \"mytitle.xml\">" ] ],
+    ),
+    rec(
+        name := "title-nomain-file",
+        makedoc := "makedoc-title-nomain-file.g",
+        stub_gapdoc := true,
+        doc_present := [ "_title.xml" ],
         doc_absent := [ "_main.xml", "title.xml" ],
     ),
 
