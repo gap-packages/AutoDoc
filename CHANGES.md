@@ -7,6 +7,8 @@ This file describes changes in the AutoDoc package.
     `scaffold.includes` or `scaffold.appendix` is no longer also included
     by `_AutoDocMainFile.xml` or `_AutoDocAppendicesMainFile.xml`, and
     AutoDoc warns if it generated no such chapter
+  - Add an example to the manual translating a GAPDoc entry from the
+    GAP library to AutoDoc
   - Document how labels of chapters, sections and declarations are
     formed, how to reference them, and which files AutoDoc generates
 
