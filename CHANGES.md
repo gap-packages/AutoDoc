@@ -9,6 +9,8 @@ This file describes changes in the AutoDoc package.
     AutoDoc warns if it generated no such chapter
   - Fix `AutoDocWorksheet` errors for worksheets without `@Date` or
     `@Title`; the title now defaults to the first file's base name
+  - Add an example to the manual translating a GAPDoc entry from the
+    GAP library to AutoDoc
 
 ## 2026.11.15 (2026-11-15)
 
