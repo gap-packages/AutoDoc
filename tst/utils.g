@@ -74,6 +74,10 @@ AUTODOC_RunPackageScenario := function( pkgdir, olddir, scenario, regen... )
     Exec( Concatenation( "cp -R \"", pkgdir, "\" \"", tempdir, "\"" ) );
     ChangeDirectoryCurrent( tempdir );
 
+    if IsBound( scenario.prepare ) then
+        scenario.prepare( tempdir );
+    fi;
+
     docdir := Directory( Concatenation( tempdir, "/doc" ) );
     # Keep only handwritten fixture inputs in doc/. Any pre-existing generated
     # output would otherwise make presence/absence checks depend on stale files
@@ -240,6 +244,29 @@ AUTODOC_PackageScenarios := [
         makedoc := "../../makedoc.g",
         workdir := "doc/build",
         doc_expected := "tst/manual.expected",
+    ),
+
+    # depending on AutoDoc does not enable scanning for AutoDoc comments
+    rec(
+        name := "no-autodoc-dependency-fallback",
+        makedoc := "makedoc-no-autodoc.g",
+        stub_gapdoc := true,
+        prepare := function( tempdir )
+            local file, text;
+            file := Concatenation( tempdir, "/PackageInfo.g" );
+            text := ReplacedString(
+                StringFile( file ),
+                "  NeededOtherPackages := [ ],",
+                "  NeededOtherPackages := [ [ \"AutoDoc\", \">= 0\" ] ],"
+            );
+            if PositionSublist( text, "\"AutoDoc\", \">= 0\"" ) = fail then
+                Error( "could not add AutoDoc dependency to PackageInfo.g" );
+            fi;
+            FileString( file, text );
+        end,
+        doc_present := [ "_entities.xml", "_main.xml", "title.xml" ],
+        doc_absent := [ "_Chapter_SourceAPI.xml",
+                        "_Chapter_PlainTextFixture.xml", "_Chunks.xml" ],
     ),
 
     # entities option variants

@@ -66,12 +66,6 @@
 #!     have multiple versions of the package around and want to make sure the
 #!     documentation of the correct version is built.
 #!     <P/>
-#!     For backwards compatibility, it is also possible to pass a package name
-#!     as this argument, which then is resolved to the package directory of
-#!     the first instance of this package &GAP; knows about. However, this is
-#!     deprecated, as it is unreliable in the presence of multiple copies of a
-#!     package.
-#!     <P/>
 #!     Note that when using <C>AutoDocWorksheet</C> (see
 #!     <Ref Sect='Section_AutoDocWorksheet'/>), there is
 #!     no parameter corresponding to <A>pkgdir</A> and so the
@@ -321,10 +315,8 @@ SetInfoLevel(InfoAutoDoc, 1);
 #! The value should be either <K>true</K>, <K>false</K> or a
 #! record. If it is a record or <K>true</K> (the latter is
 #! equivalent to specifying an empty record), then this feature is
-#! enabled. It is also enabled if <A>optrec.autodoc</A> is missing but the
-#! package depends (directly) on the &AutoDoc; package.
-#! In all other cases (in particular if <A>optrec.autodoc</A> is
-#! <K>false</K>), this feature is disabled.
+#! enabled. In all other cases (in particular if <A>optrec.autodoc</A> is
+#! <K>false</K> or missing), this feature is disabled.
 #! <P/>
 #! If <A>optrec.autodoc</A> is a record, it may contain the following entries.
 #!

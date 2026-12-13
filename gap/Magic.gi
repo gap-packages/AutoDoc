@@ -40,8 +40,7 @@ function( arg )
             pkgdir := DirectoryCurrent( );
         fi;
     elif IsString( arg[1] ) then
-        pkgname := Remove( arg, 1 );
-        Info(InfoAutoDoc, 1, "passing pkgname as first argument to AutoDoc is deprecated");
+        Error( "AutoDoc no longer accepts a package name; pass a directory instead" );
     elif IsDirectory( arg[1] ) then
         pkgdir := Remove( arg, 1 );
     fi;
@@ -51,34 +50,22 @@ function( arg )
         Error( "wrong arguments" );
     fi;
 
-    if IsBound( pkgdir ) then
-        file := Filename( pkgdir, "PackageInfo.g" );
-        if not IsExistingFile( file ) then
-            Error( "no package name given and no PackageInfo.g file found" );
-        elif not IsReadableFile( file ) then
-            Error( "cannot read PackageInfo.g" );
-        fi;
-        Unbind( GAPInfo.PackageInfoCurrent );
-        Read( file );
-        if not IsBound( GAPInfo.PackageInfoCurrent ) then
-            Error( "reading PackageInfo.g failed" );
-        fi;
-        pkginfo := GAPInfo.PackageInfoCurrent;
-        if IsRecord( pkginfo.PackageDoc ) then
-            pkginfo.PackageDoc:= [ pkginfo.PackageDoc ];
-        fi;
-        pkgname := pkginfo.PackageName;
-
-    else
-        pkginfo := PackageInfo( pkgname );
-        if IsEmpty( pkginfo ) then
-            Error( "Could not find package ", pkgname );
-        elif Length( pkginfo ) > 1 then
-            Info( InfoWarning, 1, "multiple versions of package ", pkgname, " are present, using the first one" );
-        fi;
-        pkginfo := pkginfo[ 1 ];
-        pkgdir := Directory( pkginfo.InstallationPath );
+    file := Filename( pkgdir, "PackageInfo.g" );
+    if not IsExistingFile( file ) then
+        Error( "no PackageInfo.g file found" );
+    elif not IsReadableFile( file ) then
+        Error( "cannot read PackageInfo.g" );
     fi;
+    Unbind( GAPInfo.PackageInfoCurrent );
+    Read( file );
+    if not IsBound( GAPInfo.PackageInfoCurrent ) then
+        Error( "reading PackageInfo.g failed" );
+    fi;
+    pkginfo := GAPInfo.PackageInfoCurrent;
+    if IsRecord( pkginfo.PackageDoc ) then
+        pkginfo.PackageDoc:= [ pkginfo.PackageDoc ];
+    fi;
+    pkgname := pkginfo.PackageName;
 
     return AutoDoc_INTERN( false, pkgname, pkginfo, pkgdir, opt );
 end );
@@ -86,30 +73,12 @@ end );
 InstallGlobalFunction( AutoDoc_INTERN,
 function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
     local scaffold, gapdoc, extract_examples, autodoc, i,
-          doc_dir, doc_dir_rel, tmp, key, val, file,
+          doc_dir, doc_dir_rel, tmp, key, file,
           pkgdirstr, docdirstr,
           title_page, tree, source_anchor,
           position_document_class,
-          args, used_legacy_value_options, extract_only, extract_roots,
+          args, extract_only, extract_roots,
           bookname, main;
-
-    #
-    # Deprecated feature: Check for user supplied global options. If present,
-    # they take precedence over any defaults as well as the opt record.
-    #
-    used_legacy_value_options := false;
-    for key in [ "dir", "scaffold", "autodoc", "gapdoc", "extract_examples" ] do
-        val := ValueOption( key );
-        if val <> fail then
-            opt.(key) := val;
-            used_legacy_value_options := true;
-        fi;
-    od;
-
-    if used_legacy_value_options then
-        Info(InfoAutoDoc, 1, "passing options via GAP's global options system is deprecated");
-        Info(InfoAutoDoc, 1, "use an option record instead");
-    fi;
 
     #
     # Extract-only mode: build just enough of the manual, in a scratch
@@ -215,18 +184,9 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
     #
     # Extract AutoDoc settings
     #
-    if not IsBound(opt.autodoc) and not is_worksheet then
-        # Enable AutoDoc support if the package depends on AutoDoc.
-        tmp := Concatenation( pkginfo.Dependencies.NeededOtherPackages,
-                              pkginfo.Dependencies.SuggestedOtherPackages );
-        ## Empty entries are allowed in Dependencies
-        tmp := Filtered( tmp, i -> i <> [ ] );
-        if ForAny( tmp, x -> LowercaseString(x[1]) = "autodoc" ) then
-            autodoc := rec();
-        fi;
-    elif IsRecord(opt.autodoc) then
+    if IsBound( opt.autodoc ) and IsRecord( opt.autodoc ) then
         autodoc := opt.autodoc;
-    elif IsBool(opt.autodoc) and opt.autodoc = true then
+    elif IsBound( opt.autodoc ) and opt.autodoc = true then
         autodoc := rec();
     fi;
 
