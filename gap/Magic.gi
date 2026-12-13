@@ -64,7 +64,7 @@ function( arg )
             Error( "reading PackageInfo.g failed" );
         fi;
         pkginfo := GAPInfo.PackageInfoCurrent;
-        if IsRecord( pkginfo.PackageDoc ) then
+        if IsBound( pkginfo.PackageDoc ) and IsRecord( pkginfo.PackageDoc ) then
             pkginfo.PackageDoc:= [ pkginfo.PackageDoc ];
         fi;
         pkgname := pkginfo.PackageName;
@@ -217,8 +217,13 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
     #
     if not IsBound(opt.autodoc) and not is_worksheet then
         # Enable AutoDoc support if the package depends on AutoDoc.
-        tmp := Concatenation( pkginfo.Dependencies.NeededOtherPackages,
-                              pkginfo.Dependencies.SuggestedOtherPackages );
+        # Both dependency lists are optional in PackageInfo.g
+        tmp := [ ];
+        for key in [ "NeededOtherPackages", "SuggestedOtherPackages" ] do
+            if IsBound( pkginfo.Dependencies.(key) ) then
+                Append( tmp, pkginfo.Dependencies.(key) );
+            fi;
+        od;
         ## Empty entries are allowed in Dependencies
         tmp := Filtered( tmp, i -> i <> [ ] );
         if ForAny( tmp, x -> LowercaseString(x[1]) = "autodoc" ) then
@@ -467,7 +472,12 @@ function( is_worksheet, pkgname, pkginfo, pkgdir, opt )
             # AutoDocMainFile.xml to it, but *only* if it not already
             # there. This way, package authors can control where
             # it is put in their includes list.
-            if not _AUTODOC_GLOBAL_OPTION_RECORD.AutoDocMainFile in scaffold.includes then
+            # An empty main file holds a stub that renders as a blank
+            # paragraph; include it then only if the body would otherwise
+            # be empty (issue #65).
+            if not _AUTODOC_GLOBAL_OPTION_RECORD.AutoDocMainFile in scaffold.includes
+               and ( IsEmpty( scaffold.includes )
+                     or AUTODOC_HasMainFileContent( tree ) ) then
                 Add( scaffold.includes, _AUTODOC_GLOBAL_OPTION_RECORD.AutoDocMainFile );
             fi;
         fi;
