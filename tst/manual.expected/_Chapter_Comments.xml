@@ -282,12 +282,30 @@ before its first section, or move it into a section of its own.
 Chapters appear in the manual in the order in which they are first
 activated, and so do the sections of a chapter. Files are read in the order
 described for <C>autodoc.files</C> and <C>autodoc.scan_dirs</C> (see
-<Ref Subsect="Subsection_AutoDoc:autodoc"/>), so without further measures the
-order depends on file names.
+<Ref Subsect="Subsection_AutoDoc:autodoc"/>): first the files listed in
+<C>autodoc.files</C>, then those found by <C>autodoc.scan_dirs</C>, directory
+by directory and in lexicographic order within each. There are three ways to
+control the order:
 <P/>
-To fix the order, write a <E>skeleton</E> file that activates every chapter
-and section once, in the intended order, and have it read first by listing it
-in <C>autodoc.files</C>:
+<List>
+<Item>
+List the source files in <C>autodoc.files</C> in the intended order.
+</Item>
+<Item>
+List the generated chapter files (see
+  <Ref Subsect="Subsection_GeneratedFiles"/>) in <C>scaffold.includes</C>, in
+  the intended order; see <Ref Subsect="Subsection_AutoDoc:scaffold"/>. This
+  orders chapters only, not sections, and also lets you interleave &AutoDoc;
+  chapters with hand-written ones.
+</Item>
+<Item>
+Write a <E>skeleton</E> file, as described next. This is the most general
+  way, as it orders both chapters and sections.
+</Item>
+</List>
+<P/>
+A skeleton file activates every chapter and section once, in the intended
+order. Have it read first by listing it in <C>autodoc.files</C>:
 <P/>
 <Listing><![CDATA[
 @Chapter Intro
@@ -312,10 +330,6 @@ Manual entries cannot be reordered this way: they appear within their section
 in the order in which their declarations are read, and a group appears where
 its first member is read. To change this order, reorder the declarations, or
 list the files containing them in <C>autodoc.files</C> in the intended order.
-<P/>
-To interleave &AutoDoc; chapters with hand-written ones, list the generated
-chapter files (see <Ref Subsect="Subsection_GeneratedFiles"/>) in
-<C>scaffold.includes</C>; see <Ref Subsect="Subsection_AutoDoc:scaffold"/>.
 <P/>
 </Subsection>
 
