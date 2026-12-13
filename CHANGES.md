@@ -9,6 +9,8 @@ This file describes changes in the AutoDoc package.
     AutoDoc warns if it generated no such chapter
   - Add an example to the manual translating a GAPDoc entry from the
     GAP library to AutoDoc
+  - Document how labels of chapters, sections and declarations are
+    formed, how to reference them, and which files AutoDoc generates
 
 ## 2026.11.15 (2026-11-15)
 

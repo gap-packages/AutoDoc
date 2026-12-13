@@ -107,7 +107,8 @@ The <C>@ChapterLabel</C> <A>label</A> command
 can be used to set the label of the chapter to <C>Chapter_</C><A>label</A> instead of
 <C>Chapter_</C><A>name</A>.
 <P/>
-Additionally, the chapter will be stored as <C>_Chapter_</C><A>label</A><C>.xml</C>.
+Additionally, the chapter will be stored as <C>_Chapter_</C><A>label</A><C>.xml</C>;
+see <Ref Sect="Section_LabelsAndFiles"/> for all labels and file names.
 <P/>
 The <C>@ChapterTitle</C> <A>title</A> command
 can be used to set a heading for the chapter that is different from <A>name</A>.
@@ -414,11 +415,9 @@ Both attributes end up in one manual entry, with the description given once.
 
 <P/>
 <Index Key="@Label"><C>@Label <A>label</A></C></Index>
-Adds label to the function as label.
-<P/>
-If this is not specified, then for declarations that involve a list of input filters
-(as is the case for <C>DeclareOperation</C>, <C>DeclareAttribute</C>, etc.),
-a default label is generated from this filter list.
+Sets the label of the manual entry to <A>label</A>. Without it, the label is
+derived from the filter list; see
+<Ref Subsect="Subsection_LabelsOfDeclarations"/>.
 <Listing><![CDATA[
 #! @Label testlabel
 DeclareProperty( "AProperty",
@@ -1196,6 +1195,139 @@ gap> [ 1 .. 3 ] ^ 2;
 <Log><![CDATA[
 #I  some log message
 ]]></Log>
+<P/>
+</Subsection>
+
+</Section>
+
+<Section Label="Section_LabelsAndFiles">
+<Heading>Labels and generated files</Heading>
+
+<P/>
+To refer to a part of the manual with <C>&lt;Ref&gt;</C>, or to include
+generated XML from a hand-written &GAPDoc; file, you need the labels and file
+names &AutoDoc; chooses. When in doubt, look them up in the generated files in
+the documentation directory.
+<P/>
+<Subsection Label="Subsection_LabelsOfStructure">
+<Heading>Labels of chapters, sections and subsections</Heading>
+
+<P/>
+<Index Key="labels">labels, of chapters and sections</Index>
+The label of a chapter, section or subsection is built from the names given to
+<C>@Chapter</C>, <C>@Section</C> and <C>@Subsection</C>; titles set with
+<C>@ChapterTitle</C> and similar commands do not affect it.
+<P/>
+<List>
+<Mark><C>@Chapter</C> <A>c</A></Mark>
+<Item><C>Chapter_</C><A>c</A></Item>
+<Mark><C>@Section</C> <A>s</A></Mark>
+<Item><C>Chapter_</C><A>c</A><C>_Section_</C><A>s</A></Item>
+<Mark><C>@Subsection</C> <A>t</A></Mark>
+<Item><C>Chapter_</C><A>c</A><C>_Section_</C><A>s</A><C>_Subsection_</C><A>t</A></Item>
+<Mark><C>@Appendix</C> <A>a</A></Mark>
+<Item><C>Appendix_</C><A>a</A></Item>
+</List>
+<P/>
+<C>@ChapterLabel</C>, <C>@SectionLabel</C> and <C>@SubsectionLabel</C> with
+argument <A>x</A> replace these by <C>Chapter_</C><A>x</A>,
+<C>Section_</C><A>x</A> and <C>Subsection_</C><A>x</A>, independent of the
+enclosing chapter and section. Such labels survive renaming the chapter or
+section, so prefer them for anything you refer to.
+<P/>
+In all cases, spaces become underscores, and the characters
+<C>&amp; ; / \ &lt; &gt; "</C> as well as control characters are dropped.
+For example
+<P/>
+<Listing><![CDATA[
+#! @Chapter Using &GAP;
+#! @Section Lists; arrays
+]]></Listing>
+<P/>
+yields the section label <C>Chapter_Using_GAP_Section_Lists_arrays</C>, so
+other parts of the manual refer to it via
+<C>&lt;Ref Sect="Chapter_Using_GAP_Section_Lists_arrays"/&gt;</C>.
+<P/>
+</Subsection>
+
+<Subsection Label="Subsection_LabelsOfDeclarations">
+<Heading>Labels of declarations</Heading>
+
+<P/>
+<Index Key="labels">labels, of declarations</Index>
+A manual entry for a declaration with a filter list gets a label of the form
+<C>for IsA, IsB</C>, listing its filters:
+<P/>
+<List>
+<Mark><C>DeclareOperation( "F", [ IsInt, IsGroup ] )</C></Mark>
+<Item><C>for IsInt, IsGroup</C></Item>
+<Mark><C>DeclareAttribute( "A", IsGroup )</C>, likewise
+<C>DeclareProperty</C>, <C>DeclareCategory</C>, <C>DeclareRepresentation</C></Mark>
+<Item><C>for IsGroup</C></Item>
+<Mark><C>KeyDependentOperation( "K", IsGroup, IsPosInt, "prime" )</C></Mark>
+<Item><C>for IsGroup, IsPosInt</C></Item>
+<Mark><C>InstallMethod( Size, "for my objects", [ IsMyObj ], ... )</C></Mark>
+<Item><C>for IsMyObj</C>; the description string is not used</Item>
+</List>
+<P/>
+Declarations without filters, such as <C>DeclareGlobalFunction</C>,
+<C>DeclareGlobalVariable</C>, <C>DeclareInfoClass</C>, <C>DeclareSynonym</C>
+and <C>DeclareOperation</C> with an empty filter list, get no label.
+<C>@Label</C> <A>label</A> sets the label to <A>label</A> verbatim, without a
+<C>for</C> prefix.
+<P/>
+A <C>&lt;Ref&gt;</C> to an entry that has a label must give that label;
+&GAPDoc; does not resolve a reference without <C>Label</C> to a labelled entry,
+even if its name is unique:
+<P/>
+<Listing><![CDATA[
+<Ref Oper="F" Label="for IsInt, IsGroup"/>
+<Ref Attr="A" Label="for IsGroup"/>
+<Ref Func="AFunction"/>
+]]></Listing>
+<P/>
+To make references short and robust against changes of the filters, set a
+label with <C>@Label</C>. A group name given via <C>@Group</C> ends up in the
+<C>Label</C> attribute of the <C>ManSection</C>, which &GAPDoc; ignores; refer
+to a group via the label of any of its members.
+<P/>
+</Subsection>
+
+<Subsection Label="Subsection_GeneratedFiles">
+<Heading>Generated files</Heading>
+
+<P/>
+<Index Key="generated files"></Index>
+&AutoDoc; writes the following files to the documentation directory. They are
+overwritten on every run, so do not edit them.
+<P/>
+<List>
+<Mark><F>_AutoDocMainFile.xml</F></Mark>
+<Item>Includes one file per chapter, in the order the chapters were first
+mentioned. Include this file from a hand-written main XML file to add the
+&AutoDoc; chapters to an existing manual; see
+<Ref Sect="Section_Tut:IntegrateExisting"/>.</Item>
+<Mark><F>_AutoDocAppendicesMainFile.xml</F></Mark>
+<Item>The same for chapters created with <C>@Appendix</C>; written only if there
+are any.</Item>
+<Mark><F>_</F><A>label</A><F>.xml</F></Mark>
+<Item>One file per chapter or appendix that has content, named after its label
+with <C>:</C>, <C>/</C> and <C>\</C> removed. For example, the chapter with
+label <C>Chapter_Tut:Intro</C> is written to <F>_Chapter_TutIntro.xml</F>.</Item>
+<Mark><F>_Chunks.xml</F></Mark>
+<Item>Every chunk defined with <C>@BeginChunk</C> <A>name</A>, wrapped in
+<C>&lt;#GAPDoc Label="</C><A>name</A><C>"&gt;</C>, so that hand-written XML can
+insert it with <C>&lt;#Include Label="</C><A>name</A><C>"&gt;</C>.</Item>
+<Mark><F>_entities.xml</F>, <F>title.xml</F>, <F>_main.xml</F></Mark>
+<Item>Written by the scaffold: entity definitions, the title page, and the main
+XML file (named after <C>gapdoc.main</C>, if given); see
+<Ref Sect="Section_Tut:Scaffolds"/>.</Item>
+</List>
+<P/>
+A documented declaration outside any chapter goes into the chapter
+<A>pkgname</A><C>_automatic_generated_documentation</C>, in a section named
+after its kind, for example
+<A>pkgname</A><C>_automatic_generated_documentation_of_methods</C>.
 <P/>
 </Subsection>
 
