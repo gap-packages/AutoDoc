@@ -7,6 +7,8 @@ This file describes changes in the AutoDoc package.
     `scaffold.includes` or `scaffold.appendix` is no longer also included
     by `_AutoDocMainFile.xml` or `_AutoDocAppendicesMainFile.xml`, and
     AutoDoc warns if it generated no such chapter
+  - Fix `AutoDocWorksheet` errors for worksheets without `@Date` or
+    `@Title`; the title now defaults to the first file's base name
   - Add an example to the manual translating a GAPDoc entry from the
     GAP library to AutoDoc
   - Document how labels of chapters, sections and declarations are
