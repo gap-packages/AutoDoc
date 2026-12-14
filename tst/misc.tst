@@ -565,5 +565,57 @@ Error, too many arguments
 gap> AutoDocWorksheet( 42 );
 Error, wrong arguments
 
+# PackageDoc, Dependencies.NeededOtherPackages and SuggestedOtherPackages
+# are optional
+gap> tmpdir := Filename(DirectoryTemporary(), "autodoc-optional-deps");;
+gap> AUTODOC_CreateDirIfMissing(tmpdir);;
+gap> MakeDeps := function(deps)
+>   PrintTo(Filename(Directory(tmpdir), "PackageInfo.g"),
+>     "SetPackageInfo( rec( PackageName := \"OptDeps\", Dependencies := ",
+>     deps, " ) );\n");
+> end;;
+gap> old := InfoLevel(InfoAutoDoc);;
+gap> SetInfoLevel(InfoAutoDoc, 0);
+gap> MakeDeps("rec( )");
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false));
+true
+gap> MakeDeps("rec( NeededOtherPackages := [ [ \"AutoDoc\", \">= 1.0\" ] ] )");
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false));
+true
+
+# depending on AutoDoc does not enable scanning for AutoDoc comments
+gap> IsExistingFile(Filename(Directory(tmpdir), "doc/_AutoDocMainFile.xml"));
+false
+
+# the main page includes the AutoDoc main file only if it has content,
+# or nothing else would be in the body
+gap> IncludesMain := {} -> PositionSublist(
+>   StringFile(Filename(Directory(tmpdir), "doc/_main.xml")),
+>   "_AutoDocMainFile.xml") <> fail;;
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false, autodoc := true,
+>   scaffold := rec(includes := [ "intro.xml" ], TitlePage := false)));
+true
+gap> IncludesMain();
+false
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false, autodoc := true,
+>   scaffold := rec(TitlePage := false)));
+true
+gap> IncludesMain();
+true
+gap> SetInfoLevel(InfoAutoDoc, old);
+gap> RemoveDirectoryRecursively(tmpdir);
+true
+
+#
+# scaffold.title_file must be a non-empty string
+#
+gap> tmpdir := DirectoryTemporary();;
+gap> old := InfoLevel( InfoAutoDoc );;
+gap> SetInfoLevel( InfoAutoDoc, 0 );
+gap> AutoDoc( DirectoriesPackageLibrary( "AutoDoc", "tst/AutoDocTest" )[1],
+>      rec( dir := tmpdir, gapdoc := false, scaffold := rec( title_file := 1 ) ) );
+Error, scaffold.title_file must be a non-empty string
+gap> SetInfoLevel( InfoAutoDoc, old );
+
 #
 gap> STOP_TEST( "misc.tst" );

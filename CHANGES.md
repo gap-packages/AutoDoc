@@ -19,11 +19,22 @@ This file describes changes in the AutoDoc package.
     `scaffold.includes` or `scaffold.appendix` is no longer also included
     by `_AutoDocMainFile.xml` or `_AutoDocAppendicesMainFile.xml`, and
     AutoDoc warns if it generated no such chapter
+  - When scaffolding both the title page and the main XML file, write
+    the title page to `doc/_title.xml` instead of `doc/title.xml`, so
+    all generated XML files start with an underscore; a stale
+    `doc/title.xml` from earlier runs can be deleted
+  - Add the `scaffold.title_file` option to choose the name of the
+    generated title page file
   - Mark each generated `ManSection` and chunk with an XML comment
     such as `<!--AutoDocSource gap/Foo.gd:12-15-->` naming the lines
     it was generated from, as was already done for examples
   - Fix `AutoDocWorksheet` errors for worksheets without `@Date` or
     `@Title`; the title now defaults to the first file's base name
+  - Fix `AutoDoc` errors for packages whose `PackageInfo.g` lacks
+    `PackageDoc`, `NeededOtherPackages` or `SuggestedOtherPackages`
+  - Do not include `_AutoDocMainFile.xml` from the scaffold main page
+    if AutoDoc found nothing for it and `scaffold.includes` lists other
+    files; its stub added a blank paragraph
   - Add an example to the manual translating a GAPDoc entry from the
     GAP library to AutoDoc
   - Document how labels of chapters, sections and declarations are
