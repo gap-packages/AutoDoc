@@ -112,7 +112,7 @@ InstallGlobalFunction( CreateMainPage,
 
     # now start the actual book
     AppendTo( filestream, "<Book Name=\"", ReplacedString( book_name, " ", "_" ), "\">\n" );
-    AppendTo( filestream, "<#Include SYSTEM \"title.xml\">\n" );
+    AppendTo( filestream, "<#Include SYSTEM \"", opt.title_file, "\">\n" );
     if not IsBound( opt.table_of_contents ) or opt.table_of_contents <> false then
         AppendTo( filestream, "<TableOfContents/>\n" );
     fi;
@@ -210,11 +210,11 @@ end );
 ## Please note that entities will be treated
 ## separately.
 InstallGlobalFunction( CreateTitlePage,
-  function( dir, argument_rec )
+  function( dir, argument_rec, title_file )
     local indent, tag, names, filestream, entity_list, OutWithTag, Out, i,
           parsed_date, NormalizeTitlePageContent;
 
-    filestream := AUTODOC_OutputTextFile( dir, "title.xml" );
+    filestream := AUTODOC_OutputTextFile( dir, title_file );
     indent := 0;
 
     Out := function(arg)

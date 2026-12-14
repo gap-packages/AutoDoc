@@ -543,4 +543,15 @@ gap> RemoveDirectoryRecursively(tmpdir);
 true
 
 #
+# scaffold.title_file must be a non-empty string
+#
+gap> tmpdir := DirectoryTemporary();;
+gap> old := InfoLevel( InfoAutoDoc );;
+gap> SetInfoLevel( InfoAutoDoc, 0 );
+gap> AutoDoc( DirectoriesPackageLibrary( "AutoDoc", "tst/AutoDocTest" )[1],
+>      rec( dir := tmpdir, gapdoc := false, scaffold := rec( title_file := 1 ) ) );
+Error, scaffold.title_file must be a non-empty string
+gap> SetInfoLevel( InfoAutoDoc, old );
+
+#
 gap> STOP_TEST( "misc.tst" );

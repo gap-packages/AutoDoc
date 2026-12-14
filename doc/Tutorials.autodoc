@@ -35,7 +35,7 @@ falls back to the current directory. In either case it then reads the
 about the package from it
 (such as its name and version, see Section <Ref Sect="Subsection_Tut:Scaffolds:Title"/>).
 It then creates two XML files <F>doc/_main.xml</F> and
-<F>doc/title.xml</F> inside the package directory. Finally, it runs
+<F>doc/_title.xml</F> inside the package directory. Finally, it runs
 &GAPDoc; on them to produce a nice initial PDF and HTML version of your
 fresh manual.
 
@@ -429,8 +429,8 @@ We assume that the manual is currently built by reading a file
 is named <File>manual.xml</File>. 
 
 The files <File>PackageInfo.g</File>, <File>makedoc.g</File>, 
-<File>doc/title.xml</File> and <File>doc/_main.xml</File>
-(if it exists) will be altered by this procedure, 
+<File>doc/_title.xml</File> and <File>doc/_main.xml</File>
+(if they exist) will be altered by this procedure, 
 so it may be wise to keep backup copies. 
 
 You should have copies of the &AutoDoc; files <File>PackageInfo.g</File> 
@@ -576,7 +576,8 @@ touch any other files of your documentation. In particular, you need
 to explicitly include <F>doc/title.xml</F> from your main XML file.
 
 However, you can also tell &AutoDoc; to maintain the main XML file for you,
-in which case this is automatic. In fact, this is the default if you
+in which case this is automatic, and the title page is written to
+<F>doc/_title.xml</F> instead. In fact, this is the default if you
 enable scaffolding; the above example command explicitly told &AutoDoc;
 not to generate a main page. 
 
@@ -672,7 +673,7 @@ SetPackageInfo( rec(
 ) );
 ```
 This inserts `<Copyright>` and `<Acknowledgements>` blocks into
-the generated <F>title.xml</F>.
+the generated <F>_title.xml</F>.
 
 <C>PkgInfo.AutoDoc.TitlePage</C> has exactly the same meaning as
 <C>scaffold.TitlePage</C> in <Ref Func="AutoDoc"/>

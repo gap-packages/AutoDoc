@@ -7,7 +7,7 @@
 ]
 >
 <Book Name="Plain_file.autodoc_Test">
-<#Include SYSTEM "title.xml">
+<#Include SYSTEM "_title.xml">
 <TableOfContents/>
 <Body>
 <#Include SYSTEM "_AutoDocMainFile.xml">
