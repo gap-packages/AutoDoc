@@ -323,42 +323,56 @@ end );
 ##
 InstallGlobalFunction( AutoDocWorksheet,
   function( arg )
-    local opt, val;
+    local opt, files, key, val, used_legacy_value_options;
 
-    if Length( arg ) = 2 then
+    if Length( arg ) > 2 then
+        Error( "too many arguments" );
+    fi;
+
+    if Length( arg ) > 0 and IsRecord( Last( arg ) ) then
         opt := Remove( arg );
     else
         opt := rec( );
     fi;
 
-    val := ValueOption( "scaffold" );
-    if val <> fail then
-        opt.scaffold := val;
-    elif not IsBound(opt.scaffold) then
-        opt.scaffold := rec();
+    if Length( arg ) = 0 then
+        files := [ ];
+    elif IsString( arg[ 1 ] ) then
+        files := [ arg[ 1 ] ];
+    elif IsList( arg[ 1 ] ) then
+        files := arg[ 1 ];
+    else
+        Error( "wrong arguments" );
     fi;
-    if opt.scaffold = true then
-        opt.scaffold := rec();
+
+    # Deprecated: GAP global options override entries of the option record.
+    used_legacy_value_options := false;
+    for key in [ "dir", "scaffold", "autodoc", "gapdoc", "extract_examples" ] do
+        val := ValueOption( key );
+        if val <> fail then
+            opt.( key ) := val;
+            used_legacy_value_options := true;
+        fi;
+    od;
+    if used_legacy_value_options then
+        Info( InfoAutoDoc, 1, "AutoDocWorksheet: passing options via GAP's ",
+              "global options is deprecated" );
+        Info( InfoAutoDoc, 1, "use an option record instead" );
+    fi;
+
+    if not IsBound( opt.scaffold ) or opt.scaffold = true then
+        opt.scaffold := rec( );
     fi;
     if IsRecord( opt.scaffold ) then
         AUTODOC_SetIfMissing( opt.scaffold, "index", false );
     fi;
 
-    if Length( arg ) = 1 then
-        val := ValueOption( "autodoc" );
-        if val <> fail then
-            opt.autodoc := val;
-        elif not IsBound(opt.autodoc) then
-            opt.autodoc := rec();
+    if not IsEmpty( files ) then
+        if not IsBound( opt.autodoc ) or opt.autodoc = true then
+            opt.autodoc := rec( );
         fi;
-        if IsString( arg[ 1 ] ) then
-            arg[ 1 ] := [ arg[ 1 ] ];
-        fi;
-        if IsBound( opt.autodoc.files ) then
-            Append( opt.autodoc.files, arg[ 1 ] );
-        else
-            opt.autodoc.files := arg[ 1 ];
-        fi;
+        AUTODOC_SetIfMissing( opt.autodoc, "files", [ ] );
+        Append( opt.autodoc.files, files );
     fi;
     AutoDoc_INTERN( true, "AutoDocWorksheet", rec( ), DirectoryCurrent( ), opt );
 end );
