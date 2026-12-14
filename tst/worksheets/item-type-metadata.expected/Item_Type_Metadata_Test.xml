@@ -7,7 +7,7 @@
 ]
 >
 <Book Name="Item_Type_Metadata_Test">
-<#Include SYSTEM "title.xml">
+<#Include SYSTEM "_title.xml">
 <TableOfContents/>
 <Body>
 <#Include SYSTEM "_AutoDocMainFile.xml">
