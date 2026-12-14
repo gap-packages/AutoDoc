@@ -542,6 +542,45 @@ gap> session_example!.content;
 gap> RemoveDirectoryRecursively(tmpdir);
 true
 
+# PackageDoc, Dependencies.NeededOtherPackages and SuggestedOtherPackages
+# are optional
+gap> tmpdir := Filename(DirectoryTemporary(), "autodoc-optional-deps");;
+gap> AUTODOC_CreateDirIfMissing(tmpdir);;
+gap> MakeDeps := function(deps)
+>   PrintTo(Filename(Directory(tmpdir), "PackageInfo.g"),
+>     "SetPackageInfo( rec( PackageName := \"OptDeps\", Dependencies := ",
+>     deps, " ) );\n");
+> end;;
+gap> old := InfoLevel(InfoAutoDoc);;
+gap> SetInfoLevel(InfoAutoDoc, 0);
+gap> MakeDeps("rec( )");
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false));
+true
+gap> MakeDeps("rec( NeededOtherPackages := [ [ \"AutoDoc\", \">= 1.0\" ] ] )");
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false));
+true
+gap> IsExistingFile(Filename(Directory(tmpdir), "doc/_AutoDocMainFile.xml"));
+true
+
+# the main page includes the AutoDoc main file only if it has content,
+# or nothing else would be in the body
+gap> IncludesMain := {} -> PositionSublist(
+>   StringFile(Filename(Directory(tmpdir), "doc/_main.xml")),
+>   "_AutoDocMainFile.xml") <> fail;;
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false, autodoc := true,
+>   scaffold := rec(includes := [ "intro.xml" ], TitlePage := false)));
+true
+gap> IncludesMain();
+false
+gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false, autodoc := true,
+>   scaffold := rec(TitlePage := false)));
+true
+gap> IncludesMain();
+true
+gap> SetInfoLevel(InfoAutoDoc, old);
+gap> RemoveDirectoryRecursively(tmpdir);
+true
+
 #
 # scaffold.title_file must be a non-empty string
 #

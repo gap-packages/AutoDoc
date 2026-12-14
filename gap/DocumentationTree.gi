@@ -481,6 +481,15 @@ BindGlobal( "AUTODOC_IsPlacedChapter",
            AUTODOC_ChapterFilename( node ) in tree!.placed_chapter_files;
 end );
 
+# Whether WriteDocumentation writes any chapter into the AutoDoc main file
+BindGlobal( "AUTODOC_HasMainFileContent",
+  function( tree )
+    return ForAny( tree!.content,
+        node -> not ( IsBound( node!.is_appendix ) and node!.is_appendix = true )
+                and not AUTODOC_IsPlacedChapter( tree, node )
+                and not ForAll( node!.content, IsEmptyNode ) );
+end );
+
 BindGlobal( "WriteChunks",
   function( tree, path_to_xmlfiles )
     local chunks_stream, filename, chunk_names, current_chunk_name,
