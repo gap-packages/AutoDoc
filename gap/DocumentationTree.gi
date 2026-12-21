@@ -437,11 +437,28 @@ BindGlobal( "AUTODOC_ConvertHeadingToGAPDocXML",
     return JoinStringsWithSeparator( converted_heading, "" );
 end );
 
+# Empty structure is left out of the manual. Warn if a command created it,
+# as it is likely a typo, e.g. in the chapter name of a skeleton file.
+BindGlobal( "AUTODOC_WarnAboutEmptyStructuralNode",
+  function( node, element_name )
+    local pos;
+
+    if not IsBound( node!.activation_position ) then
+        return;
+    fi;
+    pos := node!.activation_position;
+    Info( InfoAutoDoc, 1, "WARNING: ", LowercaseString( element_name ), " ",
+          ReplacedString( node!.name, "_", " " ),
+          " is empty and left out of the manual, at ",
+          pos.filename, ":", pos.line );
+end );
+
 BindGlobal( "AUTODOC_WriteStructuralNode",
   function( node, element_name, stream )
     local heading, title_source_position;
 
     if ForAll( node!.content, IsEmptyNode ) then
+        AUTODOC_WarnAboutEmptyStructuralNode( node, element_name );
         return false;
     fi;
 
@@ -612,7 +629,13 @@ InstallMethod( WriteDocumentation, [ IsTreeForDocumentationNodeForChapterRep, Is
   function( node, stream, path_to_xmlfiles )
     local filename, chapter_stream, element_name;
 
+    element_name := "Chapter";
+    if IsBound( node!.is_appendix ) and node!.is_appendix = true then
+        element_name := "Appendix";
+    fi;
+
     if ForAll( node!.content, IsEmptyNode ) then
+        AUTODOC_WarnAboutEmptyStructuralNode( node, element_name );
         return;
     fi;
 
@@ -620,10 +643,6 @@ InstallMethod( WriteDocumentation, [ IsTreeForDocumentationNodeForChapterRep, Is
     chapter_stream := AUTODOC_OutputTextFile( path_to_xmlfiles, filename );
     AppendTo( stream, "<#Include SYSTEM \"", filename, "\">\n" );
     AppendTo( chapter_stream, AUTODOC_XML_HEADER );
-    element_name := "Chapter";
-    if IsBound( node!.is_appendix ) and node!.is_appendix = true then
-        element_name := "Appendix";
-    fi;
     AUTODOC_WriteStructuralNode( node, element_name, chapter_stream );
     CloseStream( chapter_stream );
 end );

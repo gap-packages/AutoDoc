@@ -20,6 +20,9 @@ This file describes changes in the AutoDoc package.
     `@Title`; the title now defaults to the first file's base name
   - Fix `AutoDoc` errors for packages whose `PackageInfo.g` lacks
     `PackageDoc`, `NeededOtherPackages` or `SuggestedOtherPackages`
+  - Warn about each chapter, appendix, section or subsection that is
+    left out of the manual because it is empty, e.g. one created by a
+    misspelled `@Chapter` name, and name where it was started
   - Do not include `_AutoDocMainFile.xml` from the scaffold main page
     if AutoDoc found nothing for it and `scaffold.includes` lists other
     files; its stub added a blank paragraph

@@ -290,7 +290,7 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
           NormalizedReadLine, ReadBracketedFilterString, ReadCode,
           ReadExample, ReadInstallMethodArguments,
           ReadInstallMethodFilterString, ReadLineWithLineCount,
-          ReadSessionExample, RecordStringSourcePosition, Reset, ScanDeclarePart, ScanForDeclarationPart,
+          ReadSessionExample, RecordActivation, RecordStringSourcePosition, Reset, ScanDeclarePart, ScanForDeclarationPart,
           ScanInstallMethodPart, SetCurrentItem, WarnAboutText,
           #
           active_title_item_is_multiline, active_title_item_name,
@@ -363,6 +363,13 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
             item!.( source_field ) := [ ];
         fi;
         Add( item!.( source_field ), CurrentSourcePosition() );
+    end;
+    # where a chapter, section or subsection is first activated, to name
+    # it in the warning when it ends up empty
+    RecordActivation := function( node )
+        if not IsBound( node!.activation_position ) then
+            node!.activation_position := CurrentSourcePosition();
+        fi;
     end;
     HasCurrentItem := function( )
         return Length( context_stack ) > 0;
@@ -854,6 +861,7 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
             local scope_chapter;
             scope_chapter := ReplacedString( current_command[ 2 ], " ", "_" );
             SetCurrentItem( ChapterInTree( tree, scope_chapter ) );
+            RecordActivation( CurrentItem() );
             Unbind( chapter_info[ 2 ] );
             Unbind( chapter_info[ 3 ] );
             chapter_info[ 1 ] := scope_chapter;
@@ -862,6 +870,7 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
             local scope_appendix;
             scope_appendix := ReplacedString( current_command[ 2 ], " ", "_" );
             SetCurrentItem( AppendixInTree( tree, scope_appendix ) );
+            RecordActivation( CurrentItem() );
             Unbind( chapter_info[ 2 ] );
             Unbind( chapter_info[ 3 ] );
             chapter_info[ 1 ] := scope_appendix;
@@ -892,6 +901,7 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
             fi;
             scope_section := ReplacedString( current_command[ 2 ], " ", "_" );
             SetCurrentItem( SectionInTree( tree, chapter_info[ 1 ], scope_section ) );
+            RecordActivation( CurrentItem() );
             Unbind( chapter_info[ 3 ] );
             chapter_info[ 2 ] := scope_section;
         end,
@@ -921,6 +931,7 @@ InstallGlobalFunction( AutoDoc_Parser_ReadFiles,
             fi;
             scope_subsection := ReplacedString( current_command[ 2 ], " ", "_" );
             SetCurrentItem( SubsectionInTree( tree, chapter_info[ 1 ], chapter_info[ 2 ], scope_subsection ) );
+            RecordActivation( CurrentItem() );
             chapter_info[ 3 ] := scope_subsection;
         end,
         @SubsectionLabel := function()
