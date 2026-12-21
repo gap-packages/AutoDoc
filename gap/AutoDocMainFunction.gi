@@ -158,7 +158,7 @@ end );
 ##
 InstallGlobalFunction( ExtractTitleInfoFromPackageInfo,
   function( pkginfo )
-    local title_rec, i, tmp_list, j, author_rec, author_string;
+    local title_rec, i, tmp_list, author_rec, author_string;
 
     if IsBound( pkginfo.AutoDoc ) and IsBound( pkginfo.AutoDoc.TitlePage ) then
         title_rec := ShallowCopy( pkginfo.AutoDoc.TitlePage );
@@ -184,9 +184,8 @@ InstallGlobalFunction( ExtractTitleInfoFromPackageInfo,
             if IsBound( author_rec.PostalAddress ) then
                 tmp_list := SplitString( StripBeginEnd( author_rec.PostalAddress, "\n\r" ), "\n" );
                 AUTODOC_APPEND_STRING_ITERATIVE( author_string, "<Address>" );
-                for j in tmp_list do
-                    AUTODOC_APPEND_STRING_ITERATIVE( author_string, j, "<Br/>" );
-                od;
+                AUTODOC_APPEND_STRING_ITERATIVE( author_string,
+                        JoinStringsWithSeparator( tmp_list, "<Br/>\n" ) );
                 AUTODOC_APPEND_STRING_ITERATIVE( author_string, "</Address>" );
             fi;
             if IsBound( author_rec.Email ) then

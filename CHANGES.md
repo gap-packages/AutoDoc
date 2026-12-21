@@ -38,6 +38,8 @@ This file describes changes in the AutoDoc package.
   - Do not include `_AutoDocMainFile.xml` from the scaffold main page
     if AutoDoc found nothing for it and `scaffold.includes` lists other
     files; its stub added a blank paragraph
+  - Do not add a line break after the last line of an author's address
+    on the generated title page
   - Add an example to the manual translating a GAPDoc entry from the
     GAP library to AutoDoc
   - Document how labels of chapters, sections and declarations are
