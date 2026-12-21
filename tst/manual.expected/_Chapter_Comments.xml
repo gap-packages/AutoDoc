@@ -321,10 +321,10 @@ AutoDoc( rec( autodoc := rec( files := [ "doc/Order.autodoc" ] ) ) );
 ]]></Listing>
 <P/>
 The skeleton may also hold introductory text, which appears before anything
-added later. Chapters and sections that end up empty, for example because of a
-typo, are left out of the manual without a warning. So if the skeleton
+added later. Chapters and sections that end up empty are left out of the
+manual, with a warning naming where each was started. So if the skeleton
 misspells a chapter name, the chapter appears where the code first uses it
-instead. Check the table of contents after changing the skeleton.
+instead, and AutoDoc warns that the misspelled one is empty.
 <P/>
 Manual entries cannot be reordered this way: they appear within their section
 in the order in which their declarations are read, and a group appears where

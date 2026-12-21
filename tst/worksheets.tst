@@ -42,6 +42,7 @@ gap> AUTODOC_TestWorkSheet("autoplain");
 
 #
 gap> AUTODOC_TestWorkSheet("ordering");
+#I  WARNING: section Unused is empty and left out of the manual, at 1-skeleton.autodoc:10
 #I  Extracting manual examples for Ordering Test package ...
 #I  2 chapters detected
 #I  Chapter 1...
