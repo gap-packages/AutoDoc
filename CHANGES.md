@@ -1,6 +1,6 @@
 This file describes changes in the AutoDoc package.
 
-## unreleased
+## 2026.12.22 (2026-12-22)
 
 + **Breaking changes**
   - Remove support for calling `AutoDoc()` with a package name; pass the
