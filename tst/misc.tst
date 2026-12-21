@@ -542,6 +542,29 @@ gap> session_example!.content;
 gap> RemoveDirectoryRecursively(tmpdir);
 true
 
+# AutoDoc no longer accepts a package name
+gap> AutoDoc( "AutoDoc" );
+Error, AutoDoc no longer accepts a package name; pass a directory instead
+
+# AutoDoc needs a readable PackageInfo.g which sets the package info
+gap> tmpdir := Filename(DirectoryTemporary(), "autodoc-no-pkginfo");;
+gap> AUTODOC_CreateDirIfMissing(tmpdir);
+true
+gap> AutoDoc( Directory( tmpdir ) );
+Error, no PackageInfo.g file found
+gap> FileString( Filename( Directory( tmpdir ), "PackageInfo.g" ), "x := 1;\n" );
+8
+gap> AutoDoc( Directory( tmpdir ) );
+Error, reading PackageInfo.g failed
+gap> RemoveDirectoryRecursively(tmpdir);
+true
+
+# AutoDocWorksheet argument checks
+gap> AutoDocWorksheet( [ ], rec( ), rec( ) );
+Error, too many arguments
+gap> AutoDocWorksheet( 42 );
+Error, wrong arguments
+
 # PackageDoc, Dependencies.NeededOtherPackages and SuggestedOtherPackages
 # are optional
 gap> tmpdir := Filename(DirectoryTemporary(), "autodoc-optional-deps");;
@@ -559,8 +582,10 @@ true
 gap> MakeDeps("rec( NeededOtherPackages := [ [ \"AutoDoc\", \">= 1.0\" ] ] )");
 gap> AutoDoc(Directory(tmpdir), rec(gapdoc := false));
 true
+
+# depending on AutoDoc does not enable scanning for AutoDoc comments
 gap> IsExistingFile(Filename(Directory(tmpdir), "doc/_AutoDocMainFile.xml"));
-true
+false
 
 # the main page includes the AutoDoc main file only if it has content,
 # or nothing else would be in the body

@@ -2,6 +2,18 @@ This file describes changes in the AutoDoc package.
 
 ## unreleased
 
++ **Breaking changes**
+  - Remove support for calling `AutoDoc()` with a package name; pass the
+    package directory as an `IsDirectory` object instead, or omit it
+  - Remove support for passing `AutoDoc()` options such as `dir`,
+    `scaffold`, `autodoc`, `gapdoc` and `extract_examples` via GAP global
+    options; use the option record instead. `AutoDocWorksheet()` still
+    accepts them, but this is deprecated
+  - Do not scan for AutoDoc comments merely because a package depends on
+    AutoDoc; set `autodoc := true` or an `autodoc` record instead
+
++ **Other Changes**
+  - Allow `AutoDocWorksheet()` to be called with only an option record
   - Allow placing a single AutoDoc chapter or appendix among hand-written
     ones: a generated file such as `_Chapter_Usage.xml` listed in
     `scaffold.includes` or `scaffold.appendix` is no longer also included
