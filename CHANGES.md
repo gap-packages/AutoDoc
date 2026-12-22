@@ -92,7 +92,7 @@ This file describes changes in the AutoDoc package.
 
   - Fix an issue when running a `makedoc.g` from outside its package's
     directory: if one e.g. did `gap ../somePackage/makedoc.g` and this tried
-    to load a file `lib/file.g`, then AutoDoc first attempt to resolve that
+    to load a file `lib/file.g`, then AutoDoc first attempted to resolve that
     relative to the current working directory (and not relative to
     `../somePackage/`), which could lead to the wrong file being used.
 
@@ -115,7 +115,7 @@ This file describes changes in the AutoDoc package.
   - Remove the nonfunctional `@Level`, `@ResetLevel`, and undocumented
     alias `@SetLevel` commands. They never affected generated output as
     documented. Since nobody ever reported issues with them, and since
-    no distributed packages uses them, they probably are simply not in
+    no distributed package uses them, they probably are simply not in
     use anywhere. Hence the removal instead of trying to fix this.
   - Only document the first declaration immediately following an AutoDoc
     source comment block; later consecutive declarations now require their
@@ -213,7 +213,7 @@ This file describes changes in the AutoDoc package.
   - Predefine entities `VERSION`, `RELEASEYEAR`, `RELEASEDATE`
   - Allow specifying scaffold settings *simultaneously* in `PackageInfo.g`
     and `makedoc.g`; the records are merged, with values from `makedoc.g`
-    taken precedence if e.g. the same entity is defined in both places
+    taking precedence if e.g. the same entity is defined in both places
 
 ## 2025.10.16 (2025-10-16)
 
@@ -289,7 +289,7 @@ This file describes changes in the AutoDoc package.
 
   - Add support for ISO 8601 dates in package metadata (to prepare for GAP adding
     official support for this in the future)
-  - Remove undocumented and long-unused support entities specified using a raw
+  - Remove undocumented and long-unused support for entities specified using a raw
     `<!ENTITY NAME CONTENT>` entity string
   - Fix the `&see;` entity we always generate (for legacy support) to display
     the correct output in LaTeX / PDF mode
@@ -403,7 +403,7 @@ This file describes changes in the AutoDoc package.
     in the generated documentation to the GAP reference manual use relative
     paths.
   - Also scan for .autodoc files (Issue #104)
-  - Workaround a problem with GAPDoc where an empty index could lead to an error.
+  - Work around a problem with GAPDoc where an empty index could lead to an error.
   - Allow entities in chapter and section titles.
   - Fix a bug where the indentation for code blocks was not preserved.
 
@@ -436,7 +436,7 @@ This file describes changes in the AutoDoc package.
   - Improved the documentation of AutoDoc itself
   - Some code is now more robust, detects more error conditions and reports
     them clearly to the user, instead of triggering some weird error later on.
-  - Lots of minor tweaks, fixes and cleanip
+  - Lots of minor tweaks, fixes and cleanup
 
 ## 2016.01.21 (2016-01-21)
 
