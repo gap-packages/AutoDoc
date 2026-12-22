@@ -397,7 +397,7 @@ SetInfoLevel(InfoAutoDoc, 1);
 #! <Mark><A>main</A></Mark>
 #! <Item>
 #!     The name of the main XML file of the package manual.
-#!     This exists primarily to support packages with existing manual
+#!     This exists primarily to support packages with existing manuals
 #!     which use a filename here which differs from the default.
 #!     In particular, specifying this is unnecessary when using scaffolding.
 #!     <Br/>
@@ -430,10 +430,10 @@ SetInfoLevel(InfoAutoDoc, 1);
 #! <Item>
 #!     Must be a record with entries which can be understood by
 #!     <Ref Func='SetGapDocLaTeXOptions' BookName='gapdoc'/>. Each entry can be a
-#!     string, which will be given to &GAPDoc; directly, or a list containing of
+#!     string, which will be given to &GAPDoc; directly, or a list containing
 #!     two entries: The first one must be the string "file", the second one a
 #!     filename. This file will be read and then its content is passed to &GAPDoc;
-#!     as option with the name of the entry.
+#!     as an option with the name of the entry.
 #! </Item>
 #!
 #! <Mark><A>gap_root_relative_path</A></Mark>
